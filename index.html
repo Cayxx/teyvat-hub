@@ -399,7 +399,7 @@ a.card:hover{transform:translateY(-3px)}
     <div class="sticky"><button class="btn dark" id="save">Enregistrer</button><span class="sub" id="savemsg"></span></div>
     <div class="box" style="margin:32px 0 56px;border-color:#b3261e">
       <h3 style="color:#b3261e">Supprimer toutes mes données</h3>
-      <p class="muted" style="margin:0 0 12px">Efface tout ce que ce navigateur garde sur toi (UID, persos cochés, primos). Tu repartiras de la fenêtre de connexion.</p>
+      <p class="muted" style="margin:0 0 12px">Efface ton profil et ta ligne du classement sur le serveur, et tout ce que ce navigateur garde sur toi. Tu repartiras de la fenêtre de connexion.</p>
       <div id="wipeAsk"><button class="btn" id="wipe" style="border-color:#b3261e;color:#b3261e">Supprimer toutes mes données</button></div>
       <div id="wipeConfirm" style="display:none;gap:10px;flex-wrap:wrap;align-items:center"><b>Sûr ? C'est définitif.</b><button class="btn" id="wipeYes" style="background:#b3261e;border-color:#b3261e;color:#fff">Oui, tout supprimer</button><button class="btn" id="wipeNo">Annuler</button></div>
     </div>
@@ -407,6 +407,7 @@ a.card:hover{transform:translateY(-3px)}
 </section>
 
 <footer style="border-top:1px solid var(--line);padding:20px 16px 28px;text-align:center;font-size:13px;color:var(--sub)">Site de fan non officiel et gratuit. Genshin Impact et ses images © COGNOSPHERE / HoYoverse, utilisées dans le cadre de leur politique de contenu de fans. Données publiques via <a href="https://enka.network" target="_blank" rel="noopener">Enka.Network</a>. Aucun lien avec HoYoverse.</footer>
+<script src="config.js"></script>
 <script>
 {
 /* ---------- Données du jeu ---------- */
@@ -686,6 +687,7 @@ $('#wipeNo').addEventListener('click', () => { $('#wipeAsk').style.display = '';
 $('#wipeYes').addEventListener('click', async () => {
   $('#wipeYes').disabled = true; $('#wipeYes').textContent = 'Suppression…';
   let err = '';
+  if (API && me.uid && me.token) { try { await fetch(API + '/joueur/' + me.uid, {method:'DELETE', headers:{'X-Token': me.token}}); } catch(e) {} }
   try { localStorage.removeItem('teyvathub'); sessionStorage.clear(); } catch(e) {}
   me = {pseudo:'', uid:'', ar:0, succes:0, primos:0, persos:{}, maj:null, primosHist:[]};
   $('#wipeYes').disabled = false; $('#wipeYes').textContent = 'Oui, tout supprimer'; $('#wipeAsk').style.display = ''; $('#wipeConfirm').style.display = 'none';
@@ -729,18 +731,19 @@ function showStep(n){ wStep = n; document.querySelectorAll('#gate .wz').forEach(
 function renderConn(){ const d = $('#conndot'); if (d) d.style.background = me.maj ? 'var(--g)' : me.uid ? '#e0a800' : '#c9ccd3'; }
 function openGate(){ $('#wUid').value = me.uid || ''; $('#wUid').dispatchEvent(new Event('input')); showStep(0); $('#gate').classList.add('on'); }
 function closeGate(){ $('#gate').classList.remove('on'); if (location.hash === '#connexion') history.replaceState(null, '', '#accueil'); }
-async function fetchJSON(path){ const r = await fetch(path + '?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw new Error(r.status); return r.json(); }
+const API = String(window.TEYVAT_API || '').replace(/\/+$/, '');
+async function fetchJSON(path){ const r = await fetch(path + (path.startsWith('http') ? '' : '?t=' + Date.now()), {cache:'no-store'}); if (!r.ok) throw new Error(r.status); return r.json(); }
 function applyPlayer(x){
   const persos = Object.assign({}, me.persos);
   Object.keys(x.persos || {}).forEach(k => { const p = x.persos[k]; if (CHARS.some(c => c.key === k)) persos[k] = Object.assign({}, persos[k], {niv:Math.min(90, Math.max(1, +p.niv || 1)), cons:Math.min(6, Math.max(0, +p.cons || 0))}); });
-  me = Object.assign({}, me, {pseudo: cleanText(x.pseudo) || me.pseudo, ar: Math.min(60, Math.max(0, +x.ar || 0)) || me.ar, succes: Math.min(TOTAL_SUCCES, Math.max(0, +x.succes || 0)) || me.succes, persos, maj: x.maj || Date.now(), robot: x.maj});
+  me = Object.assign({}, me, {token: me.token, pseudo: cleanText(x.pseudo) || me.pseudo, ar: Math.min(60, Math.max(0, +x.ar || 0)) || me.ar, succes: Math.min(TOTAL_SUCCES, Math.max(0, +x.succes || 0)) || me.succes, persos, maj: x.maj || Date.now(), robot: x.maj});
   try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {}
 }
 async function loadPlayer(uid, quiet){
-  try { const x = await fetchJSON('data/joueurs/' + uid + '.json'); if (x && x.uid === uid){ if (x.maj !== me.robot) { applyPlayer(x); if (!quiet) toast('Profil mis à jour.'); } return x; } } catch(e) {}
+  try { const x = await fetchJSON(API ? API + '/joueur/' + uid : 'data/joueurs/' + uid + '.json'); if (x && x.token) { me.token = x.token; try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {} } if (x && x.uid === uid){ if (x.maj !== me.robot) { applyPlayer(x); if (!quiet) toast('Profil mis à jour.'); } return x; } } catch(e) {}
   return null;
 }
-async function loadRanking(){ try { const r = await fetchJSON('data/classement.json'); ranking = (r.joueurs || []).map(j => Object.assign({}, j, {id:j.uid})); } catch(e) { ranking = []; } renderRank(); }
+async function loadRanking(){ try { const r = await fetchJSON(API ? API + '/classement' : 'data/classement.json'); ranking = (r.joueurs || []).map(j => Object.assign({}, j, {id:j.uid})); } catch(e) { ranking = []; } renderRank(); }
 $('#wUid').addEventListener('input', e => { const [u, msg] = uidCheck(e.target.value); $('#wUidErr').textContent = msg; $('#wUidErr').style.color = u ? '#1d7a4c' : '#b3261e'; $('#w1next').disabled = !u; });
 $('#wUid').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#w1next').disabled) $('#w1next').click(); });
 $('#w1next').addEventListener('click', async () => {
@@ -751,13 +754,13 @@ $('#w1next').addEventListener('click', async () => {
   showStep(1);
   const x = await loadPlayer(u, true);
   if (x){ $('#w2title').textContent = 'Salut ' + (cleanText(x.pseudo) || 'voyageur') + ' !'; $('#w2av').textContent = (cleanText(x.pseudo) || '?')[0].toUpperCase(); $('#w2state').textContent = 'AR ' + (+x.ar || '?') + ' · ' + (+x.succes || 0) + ' succès · ' + Object.keys(x.persos || {}).length + ' persos importés'; }
-  else { $('#w2title').textContent = 'Profil pas encore suivi'; $('#w2state').textContent = 'Tu peux déjà explorer le site et cocher tes persos.'; $('#wJoin').href = 'https://github.com/' + REPO + '/issues/new?template=rejoindre.yml&title=' + encodeURIComponent('Rejoindre : ' + u) + '&uid=' + u; $('#w2join').style.display = 'flex'; }
+  else { $('#w2title').textContent = API ? 'Profil introuvable' : 'Profil pas encore suivi'; $('#w2state').textContent = API ? 'Vérifie ton UID, ou réessaie dans une minute.' : 'Tu peux déjà explorer le site et cocher tes persos.'; if (API) return; $('#wJoin').href = 'https://github.com/' + REPO + '/issues/new?template=rejoindre.yml&title=' + encodeURIComponent('Rejoindre : ' + u) + '&uid=' + u; $('#w2join').style.display = 'flex'; }
   route();
 });
 $('#w2back').addEventListener('click', () => showStep(0));
 $('#w2done').addEventListener('click', () => { me.onb = me.onb || Date.now(); try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {} closeGate(); route(); loadRanking(); });
 $('#btnWipeTop').addEventListener('click', () => { location.hash = '#donnees'; setTimeout(() => { $('#wipe').click(); $('#wipeConfirm').scrollIntoView({behavior:'smooth', block:'center'}); }, 150); });
-$('#btnRefresh').addEventListener('click', async () => { if (!me.uid) { openGate(); return; } const x = await loadPlayer(me.uid); toast(x ? 'Données du robot : ' + new Date(x.maj).toLocaleString('fr-FR', {dateStyle:'short', timeStyle:'short'}) : 'Ton UID n\'est pas encore suivi par le robot.'); route(); loadRanking(); });
+$('#btnRefresh').addEventListener('click', async () => { if (!me.uid) { openGate(); return; } const x = await loadPlayer(me.uid); toast(x ? 'Données à jour : ' + new Date(x.maj).toLocaleString('fr-FR', {dateStyle:'short', timeStyle:'short'}) : 'Ton UID n\'est pas encore suivi par le robot.'); route(); loadRanking(); });
 /* ---------- Navigation ---------- */
 const VIEWS = ['accueil','region','carte','recherche','ameliorer','ressources','equipe','donnees','connexion'];
 function route(){

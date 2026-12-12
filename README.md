@@ -5,15 +5,18 @@ Tableau de bord de fan pour Genshin Impact : profil, régions de Teyvat, persos,
 **Site :** https://cayxx.github.io/teyvat-hub/
 
 ## Comment ça marche
-- On entre son **UID** à l'ouverture du site. Aucun mot de passe, aucun compte.
-- Un **robot** (GitHub Action, `.github/workflows/robot.yml`) tourne toutes les 30 minutes : il lit `joueurs.json`, récupère les profils publics sur [Enka.Network](https://enka.network) (pseudo, AR, succès, persos de la vitrine) et écrit `data/joueurs/<uid>.json` et `data/classement.json`.
-- Pour être suivi : bouton « Rejoindre » sur le site (ouvre un ticket GitHub), ou ajouter l'UID à `joueurs.json`.
-- Les ajouts faits à la main (persos cochés, primos, fichier GOOD) restent dans le navigateur. Bouton **Supprimer mes données** en haut du tableau de bord.
+- On entre son **UID** à l'ouverture du site. Aucun mot de passe, aucun compte, aucun passage par GitHub.
+- Le site interroge le **serveur** (`serveur/worker.js`, un Cloudflare Worker gratuit). Il récupère le profil public sur [Enka.Network](https://enka.network) (pseudo, AR, succès, persos de la vitrine), le garde 20 minutes et met à jour le classement.
+- **Supprimer mes données** (en haut du tableau de bord) efface le profil et la ligne du classement sur le serveur.
+- Tant que `config.js` est vide, le site se replie sur le robot GitHub (`joueurs.json` → `data/`).
 
-## Mise en route (une fois)
-1. Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
-2. Settings → Actions → General → *Workflow permissions* → **Read and write**.
-3. Actions → « Robot de mise à jour » → *Run workflow* pour la première récupération.
+## Installer le serveur (une seule fois, gratuit)
+1. Crée un compte sur https://dash.cloudflare.com
+2. **Storage & Databases → KV → Create** : nom `teyvat`.
+3. **Workers & Pages → Create → Worker** (« Hello World »), nomme-le `teyvat-hub`, **Deploy**.
+4. **Edit code** : remplace tout par le contenu de `serveur/worker.js`, **Deploy**.
+5. Dans le Worker : **Settings → Bindings → Add → KV namespace**, nom de variable `TH`, namespace `teyvat`, **Deploy**.
+6. Copie l'adresse du Worker (`https://teyvat-hub.<toi>.workers.dev`) dans `config.js` sur GitHub.
 
 ## Mentions
 Site non officiel et gratuit, sans publicité. Genshin Impact, ses personnages et ses images © COGNOSPHERE / HoYoverse, utilisés dans le cadre de leur politique de contenu de fans. Aucun lien avec HoYoverse.
