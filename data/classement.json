@@ -1,1 +1,13 @@
-{"maj":0,"joueurs":[]}
+{
+ "maj": 1797112241354,
+ "joueurs": [
+  {
+   "uid": "771413267",
+   "pseudo": "CayXx",
+   "ar": 57,
+   "succes": 1320,
+   "nivMoy": 86.4,
+   "score": 89.5
+  }
+ ]
+}

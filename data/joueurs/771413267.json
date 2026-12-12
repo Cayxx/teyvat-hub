@@ -1,0 +1,54 @@
+{
+ "uid": "771413267",
+ "pseudo": "CayXx",
+ "ar": 57,
+ "succes": 1320,
+ "abysses": "11-2",
+ "persos": {
+  "mavuika": {
+   "niv": 90,
+   "cons": 0
+  },
+  "tartaglia": {
+   "niv": 90,
+   "cons": 0
+  },
+  "mualani": {
+   "niv": 90,
+   "cons": 0
+  },
+  "citlali": {
+   "niv": 90,
+   "cons": 0
+  },
+  "kaedeharakazuha": {
+   "niv": 90,
+   "cons": 0
+  },
+  "xilonen": {
+   "niv": 90,
+   "cons": 2
+  },
+  "bennett": {
+   "niv": 90,
+   "cons": 6
+  },
+  "furina": {
+   "niv": 80,
+   "cons": 0
+  },
+  "nahida": {
+   "niv": 80,
+   "cons": 0
+  },
+  "tighnari": {
+   "niv": 80,
+   "cons": 1
+  },
+  "columbina": {
+   "niv": 80,
+   "cons": 1
+  }
+ },
+ "maj": 1797112239852
+}
