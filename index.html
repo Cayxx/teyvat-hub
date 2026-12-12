@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teyvat Hub</title>
+<meta name="description" content="Tableau de bord de fan pour Genshin Impact : profil, persos, régions, carte du monde et classement entre amis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#16181d;--sub:#5b616e;--line:#e3e5e9;--soft:#f6f7f9;--g:#2bb673;--o:#f08a24;--m:#d6338a;--b:#2f80ed;--y:#e0a800}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.dark{background:var(--ink);color:#fff}
+.ico{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.round{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.muted{color:var(--sub)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hometab{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:20;width:200px;height:50px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 18px 18px;background:#fff;display:none;align-items:center;justify-content:center}
+#hometab.on{display:flex}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:50;max-width:min(560px,92vw);display:none}
+</style>
+<a id="hometab" href="#accueil" aria-label="Retour au tableau de bord"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></a>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ ACCUEIL + TABLEAU DE BORD ============ -->
+<style>
+.hero{position:relative;height:100svh;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
+.hero svg.tree{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:relative;font-size:clamp(36px,6vw,52px);background:#fff;padding:4px 16px;margin-bottom:18px;text-align:center}
+.hero .down{position:relative;margin-bottom:28px}
+.dash{padding:40px 0 56px}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.me{display:flex;align-items:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 22px "Space Grotesk",sans-serif;flex:none;overflow:hidden;background:#f6f7f9}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.chip img{width:28px;height:28px;border-radius:50%;margin-left:-8px}
+.ar{width:118px;height:118px;padding:8px;border-radius:50%;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ar b{font:700 30px/1 "Space Grotesk",sans-serif}
+.ar span{font-size:12px;color:var(--sub)}
+.tools{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
+.primo{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);border-radius:12px;padding:8px 14px;min-height:48px}
+.primo b{font:700 22px "Space Grotesk",sans-serif}
+.cards{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin-top:28px;min-height:460px}
+.card{position:relative;border:1.5px solid var(--ink);border-radius:16px;padding:42px 20px 20px;display:flex;flex-direction:column;gap:8px;background:#fff;text-decoration:none;color:inherit;transition:transform .15s}
+a.card:hover{transform:translateY(-3px)}
+.card>.dot{position:absolute;top:15px;left:15px}
+.card.r>.dot{left:auto;right:15px}
+.card h2{font-size:20px}
+.col{display:flex;flex-direction:column;gap:16px}
+.col .card{flex:1}
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.rank li{display:flex;justify-content:space-between;gap:6px}
+.rank li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.youbox{margin-top:auto;border:1.5px solid var(--ink);border-radius:10px;padding:8px 10px;background:#e9f8f0}
+.big{font:700 clamp(30px,4vw,44px)/1 "Space Grotesk",sans-serif}
+.bar{height:8px;border-radius:4px;background:#eef0f3;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.sub{font-size:13px;color:var(--sub)}
+.star{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:160px;position:relative}
+.star img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.updated{font-size:13px;color:var(--sub);margin-top:14px;text-align:right}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dhead{grid-template-columns:1fr auto}.dhead .tools{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-accueil">
+  <div class="hero">
+    <svg class="tree" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="none" stroke="#16181d" stroke-width="2.2" stroke-linecap="round">
+        <path d="M560 720 C600 600 610 480 600 380 C585 250 470 140 220 50"/>
+        <path d="M720 720 C680 600 670 480 680 380 C695 250 810 140 1060 50"/>
+        <path d="M600 380 C560 290 420 220 300 200"/><path d="M680 380 C720 290 860 220 980 200"/>
+        <path d="M610 300 C600 190 560 90 490 20"/><path d="M670 300 C680 190 720 90 790 20"/>
+        <path d="M640 340 C640 220 640 110 640 0"/>
+      </g>
+      <g fill="none" stroke="#c9ccd3" stroke-width="1.4" stroke-linecap="round">
+        <path d="M600 380 C620 460 640 540 630 720"/><path d="M680 380 C660 460 650 540 660 720"/>
+        <path d="M560 720 C520 700 450 700 380 712"/><path d="M720 720 C760 700 830 700 900 712"/>
+        <path d="M300 200 C260 160 200 150 150 160"/><path d="M980 200 C1020 160 1080 150 1130 160"/>
+      </g>
+    </svg>
+    <h1 id="herotitle">Teyvat Hub</h1>
+    <a class="round down" href="#tableau" aria-label="Descendre au tableau de bord"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
+  </div>
+
+  <div class="dash wrap" id="tableau">
+    <div class="dhead">
+      <div class="me">
+        <div class="avatar" id="avatar">?</div>
+        <div><div style="font-weight:600;font-size:17px" id="pseudo">Voyageur</div><div class="sub" id="uidline">UID non renseigné</div></div>
+      </div>
+      <div class="ar"><span>Rang<br>d'aventure</span><b id="arv">AR —</b></div>
+      <div class="tools">
+        <div class="primo" title="Primogemmes">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.6" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>
+          <b id="primov">0</b><span class="sub">primos</span>
+        </div>
+        <button class="ico" id="btnRefresh" aria-label="Récupérer les données du robot" title="Actualiser"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.8" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+        <button class="ico" id="btnShare" aria-label="Partager une capture du tableau" title="Partager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></svg></button>
+        <a class="btn" href="#connexion" id="connbtn"><span class="dot" id="conndot" style="background:#c9ccd3"></span>Connexion</a>
+        <a class="btn" href="#donnees">Mes données</a>
+        <button class="btn" id="btnWipeTop" style="border-color:#b3261e;color:#b3261e" title="Supprimer toutes mes données"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Supprimer mes données</button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards">
+      <div class="card">
+        <span class="dot" style="background:var(--g)"></span>
+        <h2>Classement</h2>
+        <span class="sub">Score : succès, AR et niveau des persos</span>
+        <ol class="rank" id="rank"><li class="muted">Chargement…</li></ol>
+        <div class="youbox" id="youbox"><div class="sub" style="color:#1d7a4c;font-weight:600" id="yourank">Toi</div><div style="font-weight:700" id="youname">—</div></div>
+      </div>
+      <a class="card" href="#region-mondstadt">
+        <span class="dot" style="background:var(--o)"></span>
+        <h2>Monde de Teyvat</h2>
+        <span class="sub">Les 8 régions et leurs persos</span>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px" id="worldmini"></div>
+        <span style="font-size:14px;color:var(--o);font-weight:600">Explorer les régions →</span>
+      </a>
+      <div class="col">
+        <a class="card r" href="#carte">
+          <span class="dot" style="background:var(--m)"></span>
+          <h2>Carte du monde</h2>
+          <span class="sub">2D et 3D, à faire tourner</span>
+          <svg viewBox="0 0 120 80" style="flex:1;width:100%;min-height:60px" aria-hidden="true"><g fill="none" stroke="#16181d" stroke-width="1.6"><circle cx="60" cy="40" r="34"/><ellipse cx="60" cy="40" rx="14" ry="34"/><path d="M26 40h68M32 22h56M32 58h56"/></g></svg>
+        </a>
+        <a class="card r" href="#recherche">
+          <span class="dot" style="background:var(--b)"></span>
+          <h2>Personnages</h2>
+          <span class="big" id="ownedcount">0</span>
+          <span class="sub" id="ownedsub">persos dans ta box</span>
+        </a>
+      </div>
+      <div class="card r">
+        <span class="dot" style="background:var(--y)"></span>
+        <h2>Ton perso phare</h2>
+        <span class="sub">Ton perso le plus monté (niveau, puis constellations)</span>
+        <div class="star" id="topstar"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><b style="font:700 24px 'Space Grotesk',sans-serif" id="topname">Aucun perso</b><span class="sub" id="topinfo"></span></div>
+      </div>
+    </div>
+    <div class="updated" id="updated">Pas encore de données</div>
+  </div>
+</section>
+
+<!-- ============ RÉGION + PERSOS ============ -->
+<style>
+.rsec{position:relative;min-height:100svh;padding:130px clamp(70px,9vw,110px) 80px;display:flex;align-items:center;border-top:1px solid var(--line)}
+.rsec:first-child{border-top:0}
+.rsec+.rsec{border-top:0}
+.rgrid{width:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.city{height:min(440px,56svh);display:flex;align-items:flex-end;justify-content:center;position:relative}
+.city .emb{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(170px,22vw);opacity:.9;filter:drop-shadow(0 6px 18px rgba(0,0,0,.12))}
+.city svg{width:92%;height:78%}
+.rname{font-size:clamp(38px,5vw,52px);letter-spacing:.02em}
+.side{position:absolute;top:50%;transform:translateY(-50%)}
+.side.l{left:clamp(10px,2vw,28px)}.side.r{right:clamp(10px,2vw,28px)}
+.vnav{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;text-decoration:none}
+.vnav.t{top:62px}.vnav.b{bottom:18px}
+.pgrid{width:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px}
+.ppic{min-height:min(520px,66svh);display:flex;align-items:flex-end;justify-content:center}
+.ppic img{width:100%;height:min(600px,68svh);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 24px rgba(0,0,0,.18))}
+#respic img{height:300px}
+.mats{display:flex;flex-wrap:wrap;gap:8px}
+.mat{width:52px;height:52px;border-radius:10px;background:#f6f7f9;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.mat img{width:44px;height:44px}
+.rsec .box{background:rgba(255,255,255,.88)}
+.box{border:1.5px solid var(--ink);border-radius:16px;padding:18px 20px}
+.box h3{font-size:20px;margin-bottom:8px}
+.video{height:150px;border-radius:12px;background:var(--ink);display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;flex-direction:column;gap:10px}
+.video span.play{width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+@media(max-width:800px){.rgrid,.pgrid{grid-template-columns:minmax(0,1fr);gap:24px}.rsec{padding:90px 66px 80px}.ppic{min-height:260px}}
+</style>
+<section class="view" id="v-region"></section>
+
+<!-- ============ CARTE DU MONDE ============ -->
+<style>
+.mapwrap{position:relative;border:1.5px solid var(--ink);border-radius:20px;overflow:hidden;background:#eef4f8;height:min(640px,72svh);margin-top:20px}
+.mapwrap svg{width:100%;height:100%;display:block}
+.mapwrap svg .reg{cursor:pointer;transition:opacity .15s}
+.mapwrap svg .reg:hover{opacity:.8}
+#map3d{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:grab}
+#labels3d{position:absolute;inset:0;pointer-events:none;display:none}
+#labels3d span{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:22px;overflow:hidden}
+.seg button{min-height:44px;padding:0 20px;border:0;background:#fff;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<section class="view" id="v-carte">
+  <div class="wrap" style="padding-top:80px;padding-bottom:48px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div><h1 style="font-size:clamp(32px,5vw,44px)">Carte du monde</h1><p class="muted" style="margin:8px 0 0">Schéma de Teyvat. La couleur suit l'élément de chaque nation, la hauteur en 3D suit ta part de persos de la région. Clique une région pour l'ouvrir.</p></div>
+      <div class="seg" role="group" aria-label="Vue de la carte"><button id="m2" aria-pressed="true">2D</button><button id="m3" aria-pressed="false">3D</button></div>
+    </div>
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map2d" viewBox="0 0 1000 800" role="img" aria-label="Carte schématique des régions de Teyvat"></svg>
+      <canvas id="map3d" aria-label="Carte 3D des régions, glisser pour tourner, molette pour zoomer"></canvas>
+      <div id="labels3d"></div>
+    </div>
+    <p class="sub" id="maphint" style="margin-top:10px">Positions approximatives, ce n'est pas la carte officielle du jeu.</p>
+  </div>
+</section>
+
+<!-- ============ RECHERCHE ============ -->
+<style>
+.search{display:flex;align-items:center;gap:12px;height:60px;border:1.5px solid var(--ink);border-radius:30px;padding:0 22px;width:min(620px,100%)}
+.search input{flex:1;border:0;outline:none;font-size:17px;background:transparent}
+.results{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:8px;font-weight:500;text-decoration:none}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:100%;max-width:1000px;margin-top:20px}
+.choice{border:1.5px solid var(--ink);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;text-decoration:none;min-height:220px}
+.num{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+@media(max-width:640px){.choices{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-recherche">
+  <div class="wrap" style="padding-top:110px;padding-bottom:56px;display:flex;flex-direction:column;align-items:center;gap:22px">
+    <h1 style="font-size:clamp(32px,5vw,40px)">Recherche</h1>
+    <form class="search" id="sform" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label for="q" style="position:absolute;left:-9999px">Que cherchez-vous ?</label>
+      <input id="q" placeholder="Que cherchez-vous ?" autocomplete="off">
+    </form>
+    <div class="results" id="sres"></div>
+    <div class="choices">
+      <a class="choice" href="#ameliorer"><div style="display:flex;align-items:center;gap:12px"><span class="num">1</span><h2 style="font-size:26px">Perso</h2></div><p class="muted" style="margin:0">Choisis un de tes persos et vois les ressources qu'il te faut pour le monter.</p></a>
+      <a class="choice" href="#equipe"><div style="display:flex;align-items:center;gap:12px"><span class="num">2</span><h2 style="font-size:26px">Générateur d'équipe</h2></div><p class="muted" style="margin:0">Les meilleures équipes avec les persos que tu as.</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AMÉLIORER ============ -->
+<style>
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;width:100%}
+.pcard{aspect-ratio:3/4;border:1.5px solid var(--ink);border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;position:relative;overflow:hidden;background:#fff;text-align:left}
+.pcard img{position:absolute;inset:0 0 30% 0;width:100%;height:70%;object-fit:cover;object-position:top}
+.pcard b{font-size:15px;position:relative}
+.pcard span{font-size:13px;color:var(--sub);position:relative}
+.toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.toggle input{width:20px;height:20px}
+</style>
+<section class="view" id="v-ameliorer">
+  <div class="wrap" style="padding-top:100px;padding-bottom:56px;display:flex;flex-direction:column;align-items:center;gap:20px">
+    <h1 style="font-size:clamp(30px,5vw,40px);text-align:center">Quel perso veux-tu améliorer ?</h1>
+    <form class="search" id="aform" role="search" style="height:56px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label for="aq" style="position:absolute;left:-9999px">Chercher un perso</label>
+      <input id="aq" placeholder="Chercher un perso" autocomplete="off">
+    </form>
+    <label class="toggle"><input type="checkbox" id="onlyOwned" checked> Seulement mes persos</label>
+    <div class="pcards" id="acards"></div>
+  </div>
+</section>
+
+<!-- ============ RESSOURCES ============ -->
+<style>
+.resgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start}
+.rrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.rrow .sq{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#f6f7f9;display:flex;align-items:center;justify-content:center}
+.rrow .sq img{width:38px;height:38px}
+.rrow b{font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.field input,.field select{min-height:44px;border:1.5px solid var(--ink);border-radius:10px;padding:0 12px;font-size:16px;background:#fff;font-weight:400}
+@media(max-width:800px){.resgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-ressources">
+  <div class="wrap" style="padding-top:100px;padding-bottom:56px">
+    <div class="resgrid">
+      <div>
+        <h1 style="font-size:clamp(30px,5vw,40px)">Ressources</h1>
+        <p class="muted" id="resintro" style="margin:8px 0 18px"></p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">
+          <label class="field">Niveau visé<select id="tLvl"><option>20</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option selected>90</option></select></label>
+          <label class="field">Aptitudes visées<select id="tTal"><option>6</option><option>8</option><option>9</option><option selected>10</option></select></label>
+        </div>
+        <h2 style="font-size:20px;margin-top:18px">Élévation</h2>
+        <div id="resAsc"></div>
+        <h2 style="font-size:20px;margin-top:24px">Aptitudes (les 3)</h2>
+        <div id="resTal"></div>
+        <p class="sub" style="margin-top:14px">Matériaux propres à chaque perso. Les livres d'EXP ne sont pas comptés. Un carré gris remplace l'icône quand elle manque dans le dossier d'images.</p>
+      </div>
+      <div class="box" style="display:flex;flex-direction:column;gap:10px">
+        <div class="ppic" id="respic" style="min-height:300px"></div>
+        <h2 style="font-size:24px" id="resname">—</h2>
+        <span class="sub" id="resinfo"></span>
+        <a class="btn" href="#ameliorer">Changer de perso</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉQUIPE ============ -->
+<section class="view" id="v-equipe">
+  <div class="wrap" style="padding-top:110px;padding-bottom:56px;max-width:760px">
+    <h1 style="font-size:clamp(30px,5vw,40px)">Générateur d'équipe</h1>
+    <p style="font-size:17px">Cette partie arrive dans une prochaine version. Pour proposer de bonnes équipes, il faut d'abord une base de rôles et de synergies pour chaque perso, à jour avec la méta.</p>
+    <p class="muted">En attendant, voici tes persos rangés par élément, pour composer à la main :</p>
+    <div id="byelem" style="display:flex;flex-direction:column;gap:14px;margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- ============ CONNEXION (pop-ups) ============ -->
+<style>
+#gate{position:fixed;inset:0;z-index:40;background:rgba(22,24,29,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#gate.on{display:flex}
+#gate .pop{background:#fff;border-radius:22px;width:min(420px,100%);padding:28px 24px 22px;display:flex;flex-direction:column;gap:14px;max-height:94svh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.wz{display:none;flex-direction:column;gap:14px}
+.wz.on{display:flex;animation:wzIn .25s ease}
+@keyframes wzIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.wz h2{font-size:26px}
+.wz .lead{margin:0;color:#3a3f4a}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#d5d8de}
+.dots i.on{background:var(--ink);width:22px;border-radius:4px}
+.wfield{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.wfield input{min-height:50px;border:1.5px solid #c9ccd3;border-radius:12px;padding:0 14px;font-size:17px;font-weight:400}
+.wfield input:focus{border-color:var(--ink);outline:none}
+.wfield .err{color:#b3261e;font-weight:500;font-size:13px;min-height:16px}
+.big{min-height:52px;border-radius:26px;font-size:16px;justify-content:center;width:100%}
+.acct{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.acct .av{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.opt{display:flex;flex-direction:column;gap:4px;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fff;width:100%}
+.opt:hover{border-color:var(--ink)}
+.linkbtn{background:none;border:0;padding:10px;color:var(--sub);text-decoration:underline;font-size:14px;align-self:center}
+#gate button:disabled{opacity:.4;cursor:not-allowed}
+.lock{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--sub)}
+</style>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Connexion à Teyvat Hub">
+  <div class="pop">
+    <div class="dots" aria-hidden="true"><i></i><i></i></div>
+    <div class="wz" data-s="0">
+      <h2>Bienvenue sur Teyvat Hub</h2>
+      <p class="lead">Entre ton UID Genshin pour retrouver ton profil. 10 secondes, sans mot de passe.</p>
+      <label class="wfield">UID (menu Paimon, en bas à droite)<input id="wUid" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="9 ou 10 chiffres"><span class="err" id="wUidErr"></span></label>
+      <button class="btn dark big" id="w1next" disabled>Continuer</button>
+    </div>
+    <div class="wz" data-s="1">
+      <h2 id="w2title">Recherche…</h2>
+      <div class="acct"><span class="av" id="w2av">?</span><div><b id="w2uid">UID</b><div class="sub" id="w2state">Recherche de ton profil…</div></div></div>
+      <div id="w2join" style="display:none;flex-direction:column;gap:10px">
+        <p class="lead" style="margin:0">Ton UID n'est pas encore suivi par le robot de mise à jour. Demande à être ajouté : il récupère ton profil public (pseudo, AR, succès, persos de ta vitrine) toutes les 30 minutes.</p>
+        <a class="btn big" id="wJoin" target="_blank" rel="noopener">Rejoindre (via GitHub)</a>
+        <span class="sub">Pas de compte GitHub ? Envoie ton UID à l'admin du site.</span>
+      </div>
+      <button class="btn dark big" id="w2done">Accéder au site</button>
+      <button class="linkbtn" id="w2back">Changer d'UID</button>
+    </div>
+    <div class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Aucun mot de passe, aucun compte. Seules les données publiques de ton profil en jeu sont utilisées. Tes réglages restent dans ton navigateur.</span></div>
+  </div>
+</div>
+
+<!-- ============ MES DONNÉES ============ -->
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.regblock{margin-top:28px}
+.regblock h3{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 90px 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.crow label{display:flex;align-items:center;gap:10px;min-height:44px}
+.crow label img{width:34px;height:34px;border-radius:50%;background:#f6f7f9}
+.crow input[type=checkbox]{width:20px;height:20px}
+.crow input[type=number]{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;font-size:16px;width:100%}
+.crow input:disabled{opacity:.35}
+.sticky{position:sticky;bottom:0;background:#fff;border-top:1.5px solid var(--ink);padding:12px 0;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section class="view" id="v-donnees">
+  <div class="wrap" style="padding-top:100px;max-width:960px">
+    <h1 style="font-size:clamp(30px,5vw,40px)">Mes données</h1>
+    <p class="muted" style="margin:8px 0 22px">Le robot importe ton pseudo, ton AR, tes succès et les persos de ta vitrine. Ici tu complètes le reste à la main ou avec un fichier GOOD (AkashaScanner, Inventory Kamera). Ces ajouts restent dans ce navigateur.</p>
+    <form id="dform" class="form" autocomplete="off">
+      <label class="field">Pseudo<input id="fPseudo" maxlength="24"></label>
+      <label class="field">UID<input id="fUid" inputmode="numeric" maxlength="10"></label>
+      <label class="field">Rang d'aventure<input id="fAr" type="number" min="1" max="60"></label>
+      <label class="field">Succès<input id="fSucc" type="number" min="0" max="5000"></label>
+      <label class="field">Primogemmes<input id="fPrimo" type="number" min="0"></label>
+    </form>
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <label class="btn" for="good" style="cursor:pointer">Importer un fichier GOOD (.json)</label>
+      <input type="file" id="good" accept=".json,application/json" style="position:absolute;left:-9999px">
+      <span class="sub" id="goodmsg"></span>
+    </div>
+    <h2 style="font-size:24px;margin-top:32px">Ma box</h2>
+    <p class="sub">Coche les persos que tu as, puis leur niveau et leur constellation (C0 à C6).</p>
+    <div id="boxform"></div>
+    <div class="sticky"><button class="btn dark" id="save">Enregistrer</button><span class="sub" id="savemsg"></span></div>
+    <div class="box" style="margin:32px 0 56px;border-color:#b3261e">
+      <h3 style="color:#b3261e">Supprimer toutes mes données</h3>
+      <p class="muted" style="margin:0 0 12px">Efface tout ce que ce navigateur garde sur toi (UID, persos cochés, primos). Tu repartiras de la fenêtre de connexion.</p>
+      <div id="wipeAsk"><button class="btn" id="wipe" style="border-color:#b3261e;color:#b3261e">Supprimer toutes mes données</button></div>
+      <div id="wipeConfirm" style="display:none;gap:10px;flex-wrap:wrap;align-items:center"><b>Sûr ? C'est définitif.</b><button class="btn" id="wipeYes" style="background:#b3261e;border-color:#b3261e;color:#fff">Oui, tout supprimer</button><button class="btn" id="wipeNo">Annuler</button></div>
+    </div>
+  </div>
+</section>
+
+<footer style="border-top:1px solid var(--line);padding:20px 16px 28px;text-align:center;font-size:13px;color:var(--sub)">Site de fan non officiel et gratuit. Genshin Impact et ses images © COGNOSPHERE / HoYoverse, utilisées dans le cadre de leur politique de contenu de fans. Données publiques via <a href="https://enka.network" target="_blank" rel="noopener">Enka.Network</a>. Aucun lien avec HoYoverse.</footer>
+<script>
+{
+/* ---------- Données du jeu ---------- */
+const TOTAL_SUCCES = 1700; // nombre approximatif de succès du jeu, à mettre à jour
+const EL = {P:['Pyro','#e2553a','Agate agnidus'],H:['Hydro','#3586d6','Lazurite varunada'],E:['Électro','#9b63d6','Améthyste vajrada'],C:['Cryo','#4fb3d3','Jade shivada'],A:['Anémo','#3bb59a','Turquoise vayuda'],G:['Géo','#d9a32e','Topaze prithiva'],D:['Dendro','#6eae2c','Émeraude nagadus'],X:['Élément à préciser','#8a8f99','Gemme de son élément']};
+const ELI = {P:'pyro',H:'hydro',E:'electro',C:'cryo',A:'anemo',G:'geo',D:'dendro'};
+const REG = [
+ {id:'mondstadt',n:'Mondstadt',el:'A',city:'la ville de Mondstadt',s:'tour',x:640,y:250,r:90,txt:"La cité de la liberté, protégée par Barbatos, l'Archon Anémo. Vignes, moulins et la cathédrale de Favonius.",ch:'Albedo:G,Amber:P,Barbara:H,Bennett:P,Dahlia:H,Diluc:P,Diona:C,Durin:P,Eula:C,Fischl:E,Jean:A,Kaeya:C,Klee:P,Lisa:E,Lohen:C,Mika:C,Mona:H,Noelle:G,Prune:A,Razor:E,Rosaria:C,Sucrose:A,Varka:A,Venti:A'},
+ {id:'liyue',n:'Liyue',el:'G',city:'le port de Liyue',s:'pagode',x:620,y:455,r:120,txt:"La nation du commerce et des contrats, fondée par Morax, l'Archon Géo. Montagnes de pierre et port marchand.",ch:'Baizhu:D,Beidou:E,Chongyun:C,Gaming:P,Ganyu:C,Hu Tao:P,Keqing:E,Lan Yan:A,Ningguang:G,Qiqi:C,Shenhe:C,Xiangling:P,Xianyun:A,Xiao:A,Xingqiu:H,Xinyan:P,Yanfei:P,Yaoyao:D,Yelan:H,Yun Jin:G,Zhongli:G'},
+ {id:'inazuma',n:'Inazuma',el:'E',city:"la ville d'Inazuma",s:'pagode',x:885,y:565,r:80,txt:"L'archipel de l'Éternité, gouverné par la Shogun Raiden, l'Archon Électro. Orages, sakuras et sanctuaires.",ch:'Arataki Itto:G,Chiori:G,Gorou:G,Kaedehara Kazuha:A,Kamisato Ayaka:C,Kamisato Ayato:H,Kirara:D,Kujou Sara:E,Kuki Shinobu:E,Raiden Shogun:E,Sangonomiya Kokomi:H,Sayu:A,Shikanoin Heizou:A,Thoma:P,Yae Miko:E,Yoimiya:P,Yumemizuki Mizuki:A'},
+ {id:'sumeru',n:'Sumeru',el:'D',city:'la cité de Sumeru',s:'dome',x:395,y:470,r:120,txt:"La nation de la sagesse, guidée par Nahida, l'Archon Dendro. Forêt tropicale à l'est, grand désert à l'ouest.",ch:'Alhaitham:D,Candace:H,Collei:D,Cyno:E,Dehya:P,Dori:E,Faruzan:A,Kaveh:D,Layla:C,Nahida:D,Nilou:H,Sethos:E,Tighnari:D,Wanderer:A'},
+ {id:'fontaine',n:'Fontaine',el:'H',city:'la Cour de Fontaine',s:'palais',x:235,y:285,r:100,txt:"La nation de la justice, avec ses tribunaux et son opéra. L'Archon Hydro y a longtemps joué le rôle de Furina.",ch:'Charlotte:C,Chevreuse:P,Clorinde:E,Emilie:D,Escoffier:C,Freminet:C,Furina:H,Lynette:A,Lyney:P,Navia:G,Neuvillette:H,Sigewinne:H,Wriothesley:C'},
+ {id:'natlan',n:'Natlan',el:'P',city:'',s:'pyramide',x:420,y:690,r:95,txt:"La nation de la guerre et des tribus, menée par Mavuika, l'Archon Pyro. Volcans, sources chaudes et Saurien.",ch:'Chasca:A,Citlali:C,Iansan:E,Ifa:A,Kachina:G,Kinich:D,Mavuika:P,Mualani:H,Ororon:E,Varesa:E,Xilonen:G'},
+ {id:'nod-krai',n:'Nod-Krai',el:null,col:'#8a9bbf',city:'',s:'maisons',x:575,y:105,r:70,txt:"Un territoire autonome au sud de Snezhnaya, sans Archon. Lune de givre, phares et l'atelier Clink-Clank.",ch:'Aino:H,Columbina:H,Flins:E,Illuga:G,Ineffa:E,Jahoda:A,Lauma:D,Linnea:G,Nefer:D'},
+ {id:'snezhnaya',n:'Snezhnaya',el:'C',city:'Snezhnograd',s:'bulbes',x:815,y:125,r:110,txt:"La nation Cryo de la Tsaritsa, patrie des Fatui. Neige éternelle, usines et un réseau de trains.",ch:'Alyosha:E,Arlecchino:P,Mitya:E,Odette:C,Sandrone:C,Tartaglia:H,Valeriy:E,Vesna:A,Vodyanitsa:H'}
+];
+const OTHERS = 'Aloy:C,Nicole:P,Skirk:C,Zibai:G';
+const IT = {"mora":["Mora",1],"crown-of-insight":["Couronne de la sagesse",1],"prithiva-topaz-sliver":["Éclat de topaze prithiva",1],"prithiva-topaz-fragment":["Fragment de topaze prithiva",1],"prithiva-topaz-chunk":["Morceau de topaze prithiva",1],"prithiva-topaz-gemstone":["Pierre de topaze prithiva",1],"basalt-pillar":["Pilier de basalte",1],"cecilia":["Cécilia",1],"divining-scroll":["Parchemin divinatoire",1],"sealed-scroll":["Parchemin sigillé",1],"forbidden-curse-scroll":["Parchemin maudit",1],"teachings-of-ballad":["Enseignement de la Poésie",1],"guide-to-ballad":["Guide de la Poésie",1],"philosophies-of-ballad":["Philosophie de la Poésie",1],"tusk-of-monoceros-caeli":["Corne de Monoceros Caeli",1],"agnidus-agate-sliver":["Éclat d'agate agnidus",1],"agnidus-agate-fragment":["Fragment d'agate agnidus",1],"agnidus-agate-chunk":["Morceau d'agate agnidus",1],"agnidus-agate-gemstone":["Pierre d'agate agnidus",1],"everflame-seed":["Graine de feu",1],"small-lamp-grass":["Herbe à lampe",1],"firm-arrowhead":["Pointe de flèche robuste",1],"sharp-arrowhead":["Pointe de flèche aiguisée",1],"weathered-arrowhead":["Pointe de flèche usée",1],"teachings-of-freedom":["Enseignement de la Liberté",1],"guide-to-freedom":["Guide de la Liberté",1],"philosophies-of-freedom":["Philosophie de la Liberté",1],"dvalins-sigh":["Souffle de Stormterror",1],"varunada-lazurite-sliver":["Éclat de lazurite varunada",1],"varunada-lazurite-fragment":["Fragment de lazurite varunada",1],"varunada-lazurite-chunk":["Morceau de lazurite varunada",1],"varunada-lazurite-gemstone":["Pierre de lazurite varunada",1],"cleansing-heart":["Cœur d'eau pure",1],"philanemo-mushroom":["Champignon anémophile",1],"ring-of-boreas":["Vertèbre de Borée",1],"windwheel-aster":["Chrysanthème à aubes",1],"treasure-hoarder-insignia":["Insigne des Pilleurs",1],"silver-raven-insignia":["Insigne de corbeau en argent",1],"golden-raven-insignia":["Insigne de corbeau en or",1],"teachings-of-resistance":["Enseignement de la Résistance",1],"guide-to-resistance":["Guide de la Résistance",1],"philosophies-of-resistance":["Philosophie de la Résistance",1],"dvalins-plume":["Plume de Stormterror",1],"recruits-insignia":["Insigne de nouvelle recrue",1],"sergeants-insignia":["Insigne de sergent",1],"lieutenants-insignia":["Insigne d'officier",1],"shivada-jade-sliver":["Éclat de jade shivada",1],"shivada-jade-fragment":["Fragment de jade shivada",1],"shivada-jade-chunk":["Morceau de jade shivada",1],"shivada-jade-gemstone":["Pierre de jade shivada",1],"hoarfrost-core":["Duramen de glace",1],"calla-lily":["Lys calla",1],"shard-of-a-foul-legacy":["Fragment du démon",1],"crystalline-bloom":["Fleur cristalline",1],"dandelion-seed":["Graines de pissenlit",1],"damaged-mask":["Masque endommagé",1],"stained-mask":["Masque sale",1],"ominous-mask":["Masque sinistre",1],"dragon-lords-crown":["Couronne du roi-dragon",1],"vajrada-amethyst-sliver":["Éclat d'améthyste vajrada",1],"vajrada-amethyst-fragment":["Fragment d'améthyste vajrada",1],"vajrada-amethyst-chunk":["Morceau d'améthyste vajrada",1],"vajrada-amethyst-gemstone":["Pierre d'améthyste vajrada",1],"lightning-prism":["Prisme d'éclair",1],"spirit-locket-of-boreas":["Esprit de Borée",1],"vayuda-turquoise-sliver":["Éclat de turquoise vayuda",1],"vayuda-turquoise-fragment":["Fragment de turquoise vayuda",1],"vayuda-turquoise-chunk":["Morceau de turquoise vayuda",1],"vayuda-turquoise-gemstone":["Pierre de turquoise vayuda",1],"hurricane-seed":["Graine d'ouragan",1],"valberry":["Tombaie",1],"slime-condensate":["Bave de Blob",1],"slime-secretions":["Mucus de Blob",1],"slime-concentrate":["Essence de Blob",1],"dvalins-claw":["Griffe de Stormterror",1],"pseudo-stamens":["Pseudo-étamines",1],"wolfhook":["Baie à crochet",1],"mirror-of-mushin":["Miroir de mushin",1],"whopperflower-nectar":["Nectar de Fleur mensongère",1],"shimmering-nectar":["Nectar miroitant",1],"energy-nectar":["Nectar élémentaire",1],"shadow-of-the-warrior":["Ombre du guerrier",1],"tail-of-boreas":["Queue de Borée",1],"secret-source-airflow-accumulator":["Accumulateur d'air de source secrète",0],"eroded-scale-feather":["Plume érodée",0],"prismatic-severed-tail":["Queue coupée prismatique",0],"broken-drive-shaft":["Arbre de transmission cassé",0],"reinforced-drive-shaft":["Arbre de transmission renforcé",0],"precision-drive-shaft":["Arbre de transmission raffiné",0],"ascended-sample-rook":["Échantillon ascensionné : Tour",0],"nagadus-emerald-sliver":["Éclat d'émeraude nagadus",1],"nagadus-emerald-fragment":["Fragment d'émeraude nagadus",1],"nagadus-emerald-chunk":["Morceau d'émeraude nagadus",1],"nagadus-emerald-gemstone":["Pierre d'émeraude nagadus",1],"evergloom-ring":["Anneau de sombreur éternelle",1],"violetgrass":["Muguet bleu",1],"fungal-spores":["Spores de Fongus",1],"luminescent-pollen":["Pollen fluorescent",1],"crystalline-cyst-dust":["Poussière cristalline de sporange",1],"teachings-of-gold":["Enseignement de l'Or",1],"guide-to-gold":["Guide de l'Or",1],"philosophies-of-gold":["Philosophie de l'Or",1],"worldspan-fern":["Fougère du monde luxuriant",1],"noctilucous-jade":["Jade noctiluque",1],"cor-lapis":["Cœur de lapis",1],"teachings-of-diligence":["Enseignement de la Diligence",1],"guide-to-diligence":["Guide de la Diligence",1],"philosophies-of-diligence":["Philosophie de la Diligence",1],"emperors-resolution":["Résolution de l'empereur",1],"starconch":["Conque d'étoile",1],"teachings-of-prosperity":["Enseignement de la Prospérité",1],"guide-to-prosperity":["Guide de la Prospérité",1],"philosophies-of-prosperity":["Philosophie de la Prospérité",1],"lightless-mass":["Masse sans lumière",1],"qingxin":["Fleur de Qingxin",1],"juvenile-jade":["Jade juvénile",1],"silk-flower":["Fleur de soie",1],"gold-inscribed-secret-source-core":["Noyau source aux motifs dorés secrets",0],"clearwater-jade":["Jade cristallin",0],"eroded-sunfire":["Rayon érodé",0],"glaze-lily":["Lys verni",1],"dragonheirs-false-fin":["Fausse nageoire de l'héritier du dragon",1],"hellfire-butterfly":["Papillon infernal",1],"jueyun-chili":["Piment de Jueyun",1],"cloudseam-scale":["Écaille nuageuse",0],"lightless-eye-of-the-maelstrom":["Œil de tourbillon sans lumière",1],"bloodjade-branch":["Branche de jade cramoisi",1],"quelled-creeper":["Liane d'oblitération",1],"dakas-bell":["Cloche de daka",1],"runic-fang":["Croc runique",1],"gilded-scale":["Écaille dorée",1],"riftborn-regalia":["Régalia de faille",1],"ashen-heart":["Cœur de cendre",1],"onikabuto":["Scarabuto",1],"teachings-of-elegance":["Enseignement de l'Élégance",1],"guide-to-elegance":["Guide de l'Élégance",1],"philosophies-of-elegance":["Philosophie de l'Élégance",1],"artificed-spare-clockwork-component-coppelia":["Engrenage artificié de rechange : Coppelia",1],"dendrobium":["Dendrobium sanglant",1],"spectral-husk":["Coquille spectrale",1],"spectral-heart":["Cœur spectral",1],"spectral-nucleus":["Noyau spectral",1],"teachings-of-light":["Enseignement de la Lumière",1],"guide-to-light":["Guide de la Lumière",1],"philosophies-of-light":["Philosophie de la Lumière",1],"lightless-silk-string":["Ficelle de soie sans lumière",1],"perpetual-heart":["Cœur perpétuel",1],"sango-pearl":["Perle de corail",1],"molten-moment":["Moment en fusion",1],"marionette-core":["Mécanisme oni",1],"sea-ganoderma":["Ganoderma marin",1],"sakura-bloom":["Fleur de cerisier",1],"old-handguard":["Garde-main ancien",1],"kageuchi-handguard":["Garde-main kageuchi",1],"famed-handguard":["Garde-main célèbre",1],"dew-of-repudiation":["Rosée du rejet",1],"mudra-of-the-malefic-general":["Mudra du général maléfique",1],"amakumo-fruit":["Fruit d'Amakumo",1],"teachings-of-transience":["Enseignement de l'Éphémère",1],"guide-to-transience":["Guide de l'Éphémère",1],"philosophies-of-transience":["Philosophie de l'Éphémère",1],"everamber":["Constambre",1],"storm-beads":["Perles tempestives",1],"naku-weed":["Herbe à sanglots",1],"tears-of-the-calamitous-god":["Larmes de la divinité calamiteuse",1],"crystal-marrow":["Moelle cristalline",1],"the-meaning-of-aeons":["Signification d'une éternité",1],"smoldering-pearl":["Perle brûlante",1],"fluorescent-fungus":["Champignon fluorescent",1],"talisman-of-the-enigmatic-land":["Talisman d'une terre mystérieuse",0],"fading-candle":["Bougie vacillante",0],"sand-grease-pupa":["Pupe graisseuse des sables",1],"faded-red-satin":["Satin rouge délavé",1],"trimmed-red-silk":["Soie rouge brodée",1],"rich-red-brocade":["Brocart rouge luxueux",1],"teachings-of-ingenuity":["Enseignement de l'Ingénuité",1],"guide-to-ingenuity":["Guide de l'Ingénuité",1],"philosophies-of-ingenuity":["Philosophie de l'Ingénuité",1],"light-guiding-tetrahedron":["Tétraèdre de lumière",1],"henna-berry":["Quandong",1],"teachings-of-admonition":["Enseignement de l'Admonestation",1],"guide-to-admonition":["Guide de l'Admonestation",1],"philosophies-of-admonition":["Philosophie de l'Admonestation",1],"majestic-hooked-beak":["Bec crochu majestueux",1],"rukkhashava-mushrooms":["Champignon sacramental",1],"teachings-of-praxis":["Enseignement de l'Usage",1],"guide-to-praxis":["Guide de l'Usage",1],"philosophies-of-praxis":["Philosophie de l'Usage",1],"thunderclap-fruitcore":["Fruit du tonnerre",1],"scarab":["Scarabée",1],"puppet-strings":["Fils de marionnette",1],"kalpalata-lotus":["Kalpalotus",1],"mourning-flower":["Fleur funéraire",1],"primordial-greenbloom":["Floraison première de l'oasis",1],"perpetual-caliber":["Calibre perpétuel",1],"nilotpala-lotus":["Nilotpalotus",1],"padisarah":["Padisachidée",1],"trishiraite":["Trishiraite",1],"tourbillon-device":["« Appareil Tourbillon »",1],"beryl-conch":["Conque de béryl",1],"meshing-gear":["Engrenage de maillage",1],"mechanical-spur-gear":["Engrenage à coupe droite",1],"artificed-dynamic-gear":["Engrenage dynamique artificié",1],"teachings-of-justice":["Enseignement de la Justice",1],"guide-to-justice":["Guide de la Justice",1],"philosophies-of-justice":["Philosophie de la Justice",1],"fontemer-unihorn":["Corne fontemarine",1],"lumidouce-bell":["Clochette de Lumidouce",1],"teachings-of-order":["Enseignement de l'Ordre",1],"guide-to-order":["Guide de l'Ordre",1],"philosophies-of-order":["Philosophie de l'Ordre",1],"lumitoile":["Sombrétoile",1],"transoceanic-pearl":["Perle transocéanique",1],"transoceanic-chunk":["Morceau transocéanique",1],"xenochromatic-crystal":["Cristal xénochromatique",1],"fragment-of-a-golden-melody":["Fragment d'une mélodie dorée",0],"lakelight-lily":["Lys lacmineux",1],"silken-feather":["Plume soyeuse",0],"eroded-horn":["Corne érodée",0],"artificed-spare-clockwork-component-coppelius":["Engrenage artificié de rechange : Coppelius",1],"romaritime-flower":["Fleur romaritime",1],"water-that-failed-to-transcend":["Eau n'ayant pas transcendé",1],"rainbow-rose":["Rose arc-en-ciel",1],"teachings-of-equity":["Enseignement de l'Équité",1],"guide-to-equity":["Guide de l'Équité",1],"philosophies-of-equity":["Philosophie de l'Équité",1],"spring-of-the-first-dewdrop":["Source des premières rosées",1],"subdetection-unit":["Unité de sous-détection",1],"ensnaring-gaze":["Regard enchevêtrant",0],"withering-purpurbloom":["Pourprinfleur fanée",0],"juvenile-fang":["Croc juvénile",0],"seasoned-fang":["Croc mature",0],"tyrants-fang":["Croc de tyran",0],"teachings-of-conflict":["Enseignement du Conflit",0],"guide-to-conflict":["Guide du Conflit",0],"philosophies-of-conflict":["Philosophie du Conflit",0],"quenepa-berry":["Baie de quenettier",0],"teachings-of-kindling":["Enseignement du Petit bois",0],"guide-to-kindling":["Guide du Petit bois",0],"philosophies-of-kindling":["Philosophie du Petit bois",0],"denial-and-judgment":["Verdict négatif",0],"dracolite":["Dracolite",0],"sentrys-wooden-whistle":["Sifflet en bois de sentinelle",0],"warriors-metal-whistle":["Sifflet en métal de guerrier",0],"saurian-crowned-warriors-golden-whistle":["Sifflet en or de guerrier couronné par les sauriens",0],"teachings-of-contention":["Enseignement de la Compétition",0],"guide-to-contention":["Guide de la Compétition",0],"philosophies-of-contention":["Philosophie de la Compétition",0],"sparkless-statue-core":["Noyau inerte de statue",0],"saurian-claw-succulent":["Patte saurienne",0],"overripe-flamegranate":["Flamboigrenade surmûre",0],"mark-of-the-binding-blessing":["Marque de bénédiction liante",0],"sprayfeather-gill":["Branchie mousseplume",0],"glowing-hornshroom":["Champicorne brillant",0],"skysplit-gembloom":["Floraigemme brise-ciel",0],"brilliant-chrysanthemum":["Chrysanthème brillant",0],"precision-kuuvahki-stamping-die":["Moule d'estampage kuuvahkique de précision",0],"portable-bearing":["Roulement portable",0],"teachings-of-elysium":["Enseignement de l'Élysium",0],"guide-to-elysium":["Guide de l'Élysium",0],"philosophies-of-elysium":["Philosophie de l'Élysium",0],"cyclic-military-kuuvahki-core":["Noyau kuuvahkique militaire de type cyclique",0],"frostlamp-flower":["Fleur lampe-de-givre",0],"tattered-warrant":["Mandat en lambeaux",0],"immaculate-warrant":["Mandat immaculé",0],"frost-etched-warrant":["Mandat gelé",0],"teachings-of-vagrancy":["Enseignement de l'Errance",0],"guide-to-vagrancy":["Guide de l'Errance",0],"philosophies-of-vagrancy":["Philosophie de l'Errance",0],"ascended-sample-queen":["Échantillon ascensionné : Dame",0],"lightbearing-scale-feather":["Plume-écaille luminifère",0],"moonfall-silver":["Argent de lune déchue",0],"teachings-of-moonlight":["Enseignement de la Lune",0],"guide-to-moonlight":["Guide de la Lune",0],"philosophies-of-moonlight":["Philosophie de la Lune",0],"radiant-antler":["Corne radieuse",0],"ascended-sample-knight":["Échantillon ascensionné : Cavalier",0],"winter-icelea":["Glacelée d'hiver",0],"mask-of-the-virtuous-doctor":["Masque du médecin vertueux",0],"remnant-of-the-dreadwing":["Reste flétri de l'aile du cauchemar",0],"pine-amber":["Ambre de pin",0],"counterfeit-resin":["Résine contrefaite",0],"etherwing-moth":["Papillon à ailes d'éther",0],"severed-tail-of-the-sky-roamer":["Queue coupée du rôdeur céleste",0],"flockingweed":["Floc-d'herbe",0],"chimeric-core":["Graine chimérique",0],"symbiotic-chimeric-nucleus":["Noyau chimérique",0],"prime-chimeric-nexus":["Cœur chimérique",0],"teachings-of-fortitude":["Enseignement de la Persévérance",0],"guide-to-fortitude":["Guide de la Persévérance",0],"philosophies-of-fortitude":["Philosophie de la Persévérance",0],"elixir-of-the-heretic":["Élixir de l'hérétique",0],"unscorched-blossom-branch":["Branche fleurie imbrûlable",0],"frostfairy-flower":["Fleur de féegivre",0],"ethereal-glimmershard":["Paillette éthérée",0],"ethereal-crystal":["Cristal éthéré",0],"ethereal-crystalscale-stone":["Écaille éthérée",0],"teachings-of-charity":["Enseignement de la Charité",0],"guide-to-charity":["Guide de la Charité",0],"philosophies-of-charity":["Philosophie de la Charité",0],"twisted-withered-branch":["Branche flétrie et tordue",0],"plume-of-the-fallen-watcher":["Plume de veilleur déchu",0],"madmans-restraint":["Contrainte du fou",0],"shattered-stability-anchor":["Shattered Stability Anchor",0],"kristallfold":["Kristallfold",0],"fairy-wormwood":["Fairy Wormwood",0],"teachings-of-glory":["Enseignement de la Gloire",0],"guide-to-glory":["Guide de la Gloire",0],"philosophies-of-glory":["Philosophie de la Gloire",0],"vagabonds-cracked-armor":["Armure fissurée de vagabond",0],"golden-fern":["Fougère dorée",0],"profaned-sprout":["Pousse profane",0]};
+const MAT = {"albedo":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"basalt-pillar","l":"cecilia","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"tusk-of-monoceros-caeli"},"amber":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"everflame-seed","l":"small-lamp-grass","c":["firm-arrowhead","sharp-arrowhead","weathered-arrowhead"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"dvalins-sigh"},"barbara":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"cleansing-heart","l":"philanemo-mushroom","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"ring-of-boreas"},"bennett":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"everflame-seed","l":"windwheel-aster","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"dvalins-plume"},"diluc":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"everflame-seed","l":"small-lamp-grass","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"dvalins-plume"},"diona":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"hoarfrost-core","l":"calla-lily","c":["firm-arrowhead","sharp-arrowhead","weathered-arrowhead"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"shard-of-a-foul-legacy"},"eula":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"crystalline-bloom","l":"dandelion-seed","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"dragon-lords-crown"},"fischl":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"lightning-prism","l":"small-lamp-grass","c":["firm-arrowhead","sharp-arrowhead","weathered-arrowhead"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"spirit-locket-of-boreas"},"jean":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"hurricane-seed","l":"dandelion-seed","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"dvalins-plume"},"kaeya":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"hoarfrost-core","l":"calla-lily","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"spirit-locket-of-boreas"},"klee":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"everflame-seed","l":"philanemo-mushroom","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"ring-of-boreas"},"lisa":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"lightning-prism","l":"valberry","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"dvalins-claw"},"mika":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"pseudo-stamens","l":"wolfhook","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"mirror-of-mushin"},"mona":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"cleansing-heart","l":"philanemo-mushroom","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"ring-of-boreas"},"noelle":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"basalt-pillar","l":"valberry","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"dvalins-claw"},"razor":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"lightning-prism","l":"wolfhook","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"dvalins-claw"},"rosaria":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"hoarfrost-core","l":"valberry","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"shadow-of-the-warrior"},"sucrose":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"hurricane-seed","l":"windwheel-aster","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"spirit-locket-of-boreas"},"venti":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"hurricane-seed","l":"cecilia","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"tail-of-boreas"},"dahlia":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"secret-source-airflow-accumulator","l":"calla-lily","c":["firm-arrowhead","sharp-arrowhead","weathered-arrowhead"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"eroded-scale-feather"},"varka":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"prismatic-severed-tail","l":"wolfhook","c":["broken-drive-shaft","reinforced-drive-shaft","precision-drive-shaft"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"ascended-sample-rook"},"baizhu":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"evergloom-ring","l":"violetgrass","c":["fungal-spores","luminescent-pollen","crystalline-cyst-dust"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"worldspan-fern"},"beidou":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"lightning-prism","l":"noctilucous-jade","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"dvalins-sigh"},"chongyun":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"hoarfrost-core","l":"cor-lapis","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"dvalins-sigh"},"gaming":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"emperors-resolution","l":"starconch","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-prosperity","guide-to-prosperity","philosophies-of-prosperity"],"w":"lightless-mass"},"ganyu":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"hoarfrost-core","l":"qingxin","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"shadow-of-the-warrior"},"hutao":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"juvenile-jade","l":"silk-flower","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"shard-of-a-foul-legacy"},"keqing":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"lightning-prism","l":"cor-lapis","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-prosperity","guide-to-prosperity","philosophies-of-prosperity"],"w":"ring-of-boreas"},"lanyan":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"gold-inscribed-secret-source-core","l":"clearwater-jade","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"eroded-sunfire"},"ningguang":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"basalt-pillar","l":"glaze-lily","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-prosperity","guide-to-prosperity","philosophies-of-prosperity"],"w":"spirit-locket-of-boreas"},"qiqi":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"hoarfrost-core","l":"violetgrass","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-prosperity","guide-to-prosperity","philosophies-of-prosperity"],"w":"tail-of-boreas"},"shenhe":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"dragonheirs-false-fin","l":"qingxin","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-prosperity","guide-to-prosperity","philosophies-of-prosperity"],"w":"hellfire-butterfly"},"xiangling":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"everflame-seed","l":"jueyun-chili","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"dvalins-claw"},"xianyun":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"cloudseam-scale","l":"clearwater-jade","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"lightless-eye-of-the-maelstrom"},"xiao":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"juvenile-jade","l":"qingxin","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-prosperity","guide-to-prosperity","philosophies-of-prosperity"],"w":"shadow-of-the-warrior"},"xingqiu":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"cleansing-heart","l":"silk-flower","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"tail-of-boreas"},"xinyan":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"everflame-seed","l":"violetgrass","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"tusk-of-monoceros-caeli"},"yanfei":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"juvenile-jade","l":"noctilucous-jade","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"bloodjade-branch"},"yaoyao":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"quelled-creeper","l":"jueyun-chili","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"dakas-bell"},"yelan":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"runic-fang","l":"starconch","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-prosperity","guide-to-prosperity","philosophies-of-prosperity"],"w":"gilded-scale"},"yunjin":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"riftborn-regalia","l":"glaze-lily","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"ashen-heart"},"zhongli":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"basalt-pillar","l":"cor-lapis","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"tusk-of-monoceros-caeli"},"aratakiitto":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"riftborn-regalia","l":"onikabuto","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-elegance","guide-to-elegance","philosophies-of-elegance"],"w":"ashen-heart"},"chiori":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"artificed-spare-clockwork-component-coppelia","l":"dendrobium","c":["spectral-husk","spectral-heart","spectral-nucleus"],"k":["teachings-of-light","guide-to-light","philosophies-of-light"],"w":"lightless-silk-string"},"gorou":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"perpetual-heart","l":"sango-pearl","c":["spectral-husk","spectral-heart","spectral-nucleus"],"k":["teachings-of-light","guide-to-light","philosophies-of-light"],"w":"molten-moment"},"kaedeharakazuha":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"marionette-core","l":"sea-ganoderma","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-diligence","guide-to-diligence","philosophies-of-diligence"],"w":"gilded-scale"},"kamisatoayaka":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"perpetual-heart","l":"sakura-bloom","c":["old-handguard","kageuchi-handguard","famed-handguard"],"k":["teachings-of-elegance","guide-to-elegance","philosophies-of-elegance"],"w":"bloodjade-branch"},"kamisatoayato":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"dew-of-repudiation","l":"sakura-bloom","c":["old-handguard","kageuchi-handguard","famed-handguard"],"k":["teachings-of-elegance","guide-to-elegance","philosophies-of-elegance"],"w":"mudra-of-the-malefic-general"},"kirara":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"evergloom-ring","l":"amakumo-fruit","c":["spectral-husk","spectral-heart","spectral-nucleus"],"k":["teachings-of-transience","guide-to-transience","philosophies-of-transience"],"w":"everamber"},"kujousara":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"storm-beads","l":"dendrobium","c":["damaged-mask","stained-mask","ominous-mask"],"k":["teachings-of-elegance","guide-to-elegance","philosophies-of-elegance"],"w":"ashen-heart"},"kukishinobu":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"runic-fang","l":"naku-weed","c":["spectral-husk","spectral-heart","spectral-nucleus"],"k":["teachings-of-elegance","guide-to-elegance","philosophies-of-elegance"],"w":"tears-of-the-calamitous-god"},"raidenshogun":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"storm-beads","l":"amakumo-fruit","c":["old-handguard","kageuchi-handguard","famed-handguard"],"k":["teachings-of-light","guide-to-light","philosophies-of-light"],"w":"molten-moment"},"sangonomiyakokomi":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"dew-of-repudiation","l":"sango-pearl","c":["spectral-husk","spectral-heart","spectral-nucleus"],"k":["teachings-of-transience","guide-to-transience","philosophies-of-transience"],"w":"hellfire-butterfly"},"sayu":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"marionette-core","l":"crystal-marrow","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-light","guide-to-light","philosophies-of-light"],"w":"gilded-scale"},"shikanoinheizou":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"runic-fang","l":"onikabuto","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-transience","guide-to-transience","philosophies-of-transience"],"w":"the-meaning-of-aeons"},"thoma":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"smoldering-pearl","l":"fluorescent-fungus","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-transience","guide-to-transience","philosophies-of-transience"],"w":"hellfire-butterfly"},"yaemiko":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"dragonheirs-false-fin","l":"sea-ganoderma","c":["old-handguard","kageuchi-handguard","famed-handguard"],"k":["teachings-of-light","guide-to-light","philosophies-of-light"],"w":"the-meaning-of-aeons"},"yoimiya":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"smoldering-pearl","l":"naku-weed","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-transience","guide-to-transience","philosophies-of-transience"],"w":"dragon-lords-crown"},"yumemizukimizuki":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"talisman-of-the-enigmatic-land","l":"sea-ganoderma","c":["old-handguard","kageuchi-handguard","famed-handguard"],"k":["teachings-of-transience","guide-to-transience","philosophies-of-transience"],"w":"fading-candle"},"alhaitham":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"pseudo-stamens","l":"sand-grease-pupa","c":["faded-red-satin","trimmed-red-silk","rich-red-brocade"],"k":["teachings-of-ingenuity","guide-to-ingenuity","philosophies-of-ingenuity"],"w":"mirror-of-mushin"},"candace":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"light-guiding-tetrahedron","l":"henna-berry","c":["faded-red-satin","trimmed-red-silk","rich-red-brocade"],"k":["teachings-of-admonition","guide-to-admonition","philosophies-of-admonition"],"w":"tears-of-the-calamitous-god"},"collei":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"majestic-hooked-beak","l":"rukkhashava-mushrooms","c":["firm-arrowhead","sharp-arrowhead","weathered-arrowhead"],"k":["teachings-of-praxis","guide-to-praxis","philosophies-of-praxis"],"w":"tears-of-the-calamitous-god"},"cyno":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"thunderclap-fruitcore","l":"scarab","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-admonition","guide-to-admonition","philosophies-of-admonition"],"w":"mudra-of-the-malefic-general"},"dehya":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"light-guiding-tetrahedron","l":"sand-grease-pupa","c":["faded-red-satin","trimmed-red-silk","rich-red-brocade"],"k":["teachings-of-praxis","guide-to-praxis","philosophies-of-praxis"],"w":"puppet-strings"},"dori":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"thunderclap-fruitcore","l":"kalpalata-lotus","c":["faded-red-satin","trimmed-red-silk","rich-red-brocade"],"k":["teachings-of-ingenuity","guide-to-ingenuity","philosophies-of-ingenuity"],"w":"bloodjade-branch"},"faruzan":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"light-guiding-tetrahedron","l":"henna-berry","c":["faded-red-satin","trimmed-red-silk","rich-red-brocade"],"k":["teachings-of-admonition","guide-to-admonition","philosophies-of-admonition"],"w":"puppet-strings"},"kaveh":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"quelled-creeper","l":"mourning-flower","c":["fungal-spores","luminescent-pollen","crystalline-cyst-dust"],"k":["teachings-of-ingenuity","guide-to-ingenuity","philosophies-of-ingenuity"],"w":"primordial-greenbloom"},"layla":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"perpetual-caliber","l":"nilotpala-lotus","c":["divining-scroll","sealed-scroll","forbidden-curse-scroll"],"k":["teachings-of-ingenuity","guide-to-ingenuity","philosophies-of-ingenuity"],"w":"mirror-of-mushin"},"nahida":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"quelled-creeper","l":"kalpalata-lotus","c":["fungal-spores","luminescent-pollen","crystalline-cyst-dust"],"k":["teachings-of-ingenuity","guide-to-ingenuity","philosophies-of-ingenuity"],"w":"puppet-strings"},"nilou":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"perpetual-caliber","l":"padisarah","c":["fungal-spores","luminescent-pollen","crystalline-cyst-dust"],"k":["teachings-of-praxis","guide-to-praxis","philosophies-of-praxis"],"w":"tears-of-the-calamitous-god"},"sethos":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"cloudseam-scale","l":"trishiraite","c":["faded-red-satin","trimmed-red-silk","rich-red-brocade"],"k":["teachings-of-praxis","guide-to-praxis","philosophies-of-praxis"],"w":"dakas-bell"},"tighnari":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"majestic-hooked-beak","l":"nilotpala-lotus","c":["fungal-spores","luminescent-pollen","crystalline-cyst-dust"],"k":["teachings-of-admonition","guide-to-admonition","philosophies-of-admonition"],"w":"the-meaning-of-aeons"},"wanderer":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"perpetual-caliber","l":"rukkhashava-mushrooms","c":["old-handguard","kageuchi-handguard","famed-handguard"],"k":["teachings-of-praxis","guide-to-praxis","philosophies-of-praxis"],"w":"dakas-bell"},"charlotte":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"tourbillon-device","l":"beryl-conch","c":["meshing-gear","mechanical-spur-gear","artificed-dynamic-gear"],"k":["teachings-of-justice","guide-to-justice","philosophies-of-justice"],"w":"lightless-silk-string"},"chevreuse":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"fontemer-unihorn","l":"lumidouce-bell","c":["meshing-gear","mechanical-spur-gear","artificed-dynamic-gear"],"k":["teachings-of-order","guide-to-order","philosophies-of-order"],"w":"lightless-eye-of-the-maelstrom"},"clorinde":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"fontemer-unihorn","l":"lumitoile","c":["transoceanic-pearl","transoceanic-chunk","xenochromatic-crystal"],"k":["teachings-of-justice","guide-to-justice","philosophies-of-justice"],"w":"everamber"},"emilie":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"fragment-of-a-golden-melody","l":"lakelight-lily","c":["meshing-gear","mechanical-spur-gear","artificed-dynamic-gear"],"k":["teachings-of-order","guide-to-order","philosophies-of-order"],"w":"silken-feather"},"escoffier":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"secret-source-airflow-accumulator","l":"beryl-conch","c":["meshing-gear","mechanical-spur-gear","artificed-dynamic-gear"],"k":["teachings-of-justice","guide-to-justice","philosophies-of-justice"],"w":"eroded-horn"},"freminet":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"artificed-spare-clockwork-component-coppelius","l":"romaritime-flower","c":["transoceanic-pearl","transoceanic-chunk","xenochromatic-crystal"],"k":["teachings-of-justice","guide-to-justice","philosophies-of-justice"],"w":"worldspan-fern"},"furina":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"water-that-failed-to-transcend","l":"lakelight-lily","c":["whopperflower-nectar","shimmering-nectar","energy-nectar"],"k":["teachings-of-justice","guide-to-justice","philosophies-of-justice"],"w":"lightless-mass"},"lynette":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"artificed-spare-clockwork-component-coppelia","l":"lumidouce-bell","c":["meshing-gear","mechanical-spur-gear","artificed-dynamic-gear"],"k":["teachings-of-order","guide-to-order","philosophies-of-order"],"w":"everamber"},"lyney":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"emperors-resolution","l":"rainbow-rose","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-equity","guide-to-equity","philosophies-of-equity"],"w":"primordial-greenbloom"},"navia":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"artificed-spare-clockwork-component-coppelius","l":"spring-of-the-first-dewdrop","c":["transoceanic-pearl","transoceanic-chunk","xenochromatic-crystal"],"k":["teachings-of-equity","guide-to-equity","philosophies-of-equity"],"w":"lightless-silk-string"},"neuvillette":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"fontemer-unihorn","l":"lumitoile","c":["transoceanic-pearl","transoceanic-chunk","xenochromatic-crystal"],"k":["teachings-of-equity","guide-to-equity","philosophies-of-equity"],"w":"everamber"},"sigewinne":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"water-that-failed-to-transcend","l":"romaritime-flower","c":["transoceanic-pearl","transoceanic-chunk","xenochromatic-crystal"],"k":["teachings-of-equity","guide-to-equity","philosophies-of-equity"],"w":"lightless-eye-of-the-maelstrom"},"wriothesley":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"tourbillon-device","l":"subdetection-unit","c":["meshing-gear","mechanical-spur-gear","artificed-dynamic-gear"],"k":["teachings-of-order","guide-to-order","philosophies-of-order"],"w":"primordial-greenbloom"},"chasca":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"ensnaring-gaze","l":"withering-purpurbloom","c":["juvenile-fang","seasoned-fang","tyrants-fang"],"k":["teachings-of-conflict","guide-to-conflict","philosophies-of-conflict"],"w":"silken-feather"},"citlali":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"talisman-of-the-enigmatic-land","l":"quenepa-berry","c":["juvenile-fang","seasoned-fang","tyrants-fang"],"k":["teachings-of-kindling","guide-to-kindling","philosophies-of-kindling"],"w":"denial-and-judgment"},"iansan":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"ensnaring-gaze","l":"dracolite","c":["sentrys-wooden-whistle","warriors-metal-whistle","saurian-crowned-warriors-golden-whistle"],"k":["teachings-of-contention","guide-to-contention","philosophies-of-contention"],"w":"denial-and-judgment"},"ifa":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"sparkless-statue-core","l":"saurian-claw-succulent","c":["juvenile-fang","seasoned-fang","tyrants-fang"],"k":["teachings-of-conflict","guide-to-conflict","philosophies-of-conflict"],"w":"ascended-sample-rook"},"kachina":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"overripe-flamegranate","l":"quenepa-berry","c":["sentrys-wooden-whistle","warriors-metal-whistle","saurian-crowned-warriors-golden-whistle"],"k":["teachings-of-conflict","guide-to-conflict","philosophies-of-conflict"],"w":"fading-candle"},"kinich":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"overripe-flamegranate","l":"saurian-claw-succulent","c":["juvenile-fang","seasoned-fang","tyrants-fang"],"k":["teachings-of-kindling","guide-to-kindling","philosophies-of-kindling"],"w":"denial-and-judgment"},"mavuika":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"gold-inscribed-secret-source-core","l":"withering-purpurbloom","c":["sentrys-wooden-whistle","warriors-metal-whistle","saurian-crowned-warriors-golden-whistle"],"k":["teachings-of-contention","guide-to-contention","philosophies-of-contention"],"w":"eroded-horn"},"mualani":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"mark-of-the-binding-blessing","l":"sprayfeather-gill","c":["sentrys-wooden-whistle","warriors-metal-whistle","saurian-crowned-warriors-golden-whistle"],"k":["teachings-of-contention","guide-to-contention","philosophies-of-contention"],"w":"lightless-mass"},"ororon":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"mark-of-the-binding-blessing","l":"glowing-hornshroom","c":["juvenile-fang","seasoned-fang","tyrants-fang"],"k":["teachings-of-kindling","guide-to-kindling","philosophies-of-kindling"],"w":"lightless-silk-string"},"varesa":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"sparkless-statue-core","l":"skysplit-gembloom","c":["juvenile-fang","seasoned-fang","tyrants-fang"],"k":["teachings-of-conflict","guide-to-conflict","philosophies-of-conflict"],"w":"eroded-scale-feather"},"xilonen":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"gold-inscribed-secret-source-core","l":"brilliant-chrysanthemum","c":["sentrys-wooden-whistle","warriors-metal-whistle","saurian-crowned-warriors-golden-whistle"],"k":["teachings-of-kindling","guide-to-kindling","philosophies-of-kindling"],"w":"mirror-of-mushin"},"aino":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"precision-kuuvahki-stamping-die","l":"portable-bearing","c":["broken-drive-shaft","reinforced-drive-shaft","precision-drive-shaft"],"k":["teachings-of-elysium","guide-to-elysium","philosophies-of-elysium"],"w":"silken-feather"},"durin":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"cyclic-military-kuuvahki-core","l":"frostlamp-flower","c":["tattered-warrant","immaculate-warrant","frost-etched-warrant"],"k":["teachings-of-ballad","guide-to-ballad","philosophies-of-ballad"],"w":"eroded-sunfire"},"flins":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"precision-kuuvahki-stamping-die","l":"frostlamp-flower","c":["broken-drive-shaft","reinforced-drive-shaft","precision-drive-shaft"],"k":["teachings-of-vagrancy","guide-to-vagrancy","philosophies-of-vagrancy"],"w":"ascended-sample-queen"},"ineffa":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"secret-source-airflow-accumulator","l":"glowing-hornshroom","c":["sentrys-wooden-whistle","warriors-metal-whistle","saurian-crowned-warriors-golden-whistle"],"k":["teachings-of-conflict","guide-to-conflict","philosophies-of-conflict"],"w":"eroded-sunfire"},"lauma":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"lightbearing-scale-feather","l":"moonfall-silver","c":["tattered-warrant","immaculate-warrant","frost-etched-warrant"],"k":["teachings-of-moonlight","guide-to-moonlight","philosophies-of-moonlight"],"w":"eroded-scale-feather"},"nefer":{"g":["nagadus-emerald-sliver","nagadus-emerald-fragment","nagadus-emerald-chunk","nagadus-emerald-gemstone"],"b":"radiant-antler","l":"moonfall-silver","c":["tattered-warrant","immaculate-warrant","frost-etched-warrant"],"k":["teachings-of-elysium","guide-to-elysium","philosophies-of-elysium"],"w":"ascended-sample-rook"},"jahoda":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"lightbearing-scale-feather","l":"portable-bearing","c":["broken-drive-shaft","reinforced-drive-shaft","precision-drive-shaft"],"k":["teachings-of-vagrancy","guide-to-vagrancy","philosophies-of-vagrancy"],"w":"ascended-sample-knight"},"columbina":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"radiant-antler","l":"winter-icelea","c":["slime-condensate","slime-secretions","slime-concentrate"],"k":["teachings-of-moonlight","guide-to-moonlight","philosophies-of-moonlight"],"w":"mask-of-the-virtuous-doctor"},"nicole":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"remnant-of-the-dreadwing","l":"pine-amber","c":["tattered-warrant","immaculate-warrant","frost-etched-warrant"],"k":["teachings-of-elysium","guide-to-elysium","philosophies-of-elysium"],"w":"counterfeit-resin"},"lohen":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"prismatic-severed-tail","l":"etherwing-moth","c":["firm-arrowhead","sharp-arrowhead","weathered-arrowhead"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"ascended-sample-knight"},"prune":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"radiant-antler","l":"winter-icelea","c":["treasure-hoarder-insignia","silver-raven-insignia","golden-raven-insignia"],"k":["teachings-of-resistance","guide-to-resistance","philosophies-of-resistance"],"w":"mask-of-the-virtuous-doctor"},"alyosha":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"severed-tail-of-the-sky-roamer","l":"flockingweed","c":["chimeric-core","symbiotic-chimeric-nucleus","prime-chimeric-nexus"],"k":["teachings-of-fortitude","guide-to-fortitude","philosophies-of-fortitude"],"w":"elixir-of-the-heretic"},"arlecchino":{"g":["agnidus-agate-sliver","agnidus-agate-fragment","agnidus-agate-chunk","agnidus-agate-gemstone"],"b":"fragment-of-a-golden-melody","l":"rainbow-rose","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-order","guide-to-order","philosophies-of-order"],"w":"fading-candle"},"odette":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"unscorched-blossom-branch","l":"frostfairy-flower","c":["ethereal-glimmershard","ethereal-crystal","ethereal-crystalscale-stone"],"k":["teachings-of-charity","guide-to-charity","philosophies-of-charity"],"w":"twisted-withered-branch"},"tartaglia":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"cleansing-heart","l":"starconch","c":["recruits-insignia","sergeants-insignia","lieutenants-insignia"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"shard-of-a-foul-legacy"},"sandrone":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"plume-of-the-fallen-watcher","l":"subdetection-unit","c":["broken-drive-shaft","reinforced-drive-shaft","precision-drive-shaft"],"k":["teachings-of-vagrancy","guide-to-vagrancy","philosophies-of-vagrancy"],"w":"madmans-restraint"},"mitya":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"shattered-stability-anchor","l":"kristallfold","c":["chimeric-core","symbiotic-chimeric-nucleus","prime-chimeric-nexus"],"k":["teachings-of-charity","guide-to-charity","philosophies-of-charity"],"w":"mask-of-the-virtuous-doctor"},"valeriy":{"g":["vajrada-amethyst-sliver","vajrada-amethyst-fragment","vajrada-amethyst-chunk","vajrada-amethyst-gemstone"],"b":"severed-tail-of-the-sky-roamer","l":"fairy-wormwood","c":["ethereal-glimmershard","ethereal-crystal","ethereal-crystalscale-stone"],"k":["teachings-of-glory","guide-to-glory","philosophies-of-glory"],"w":"counterfeit-resin"},"vesna":{"g":["vayuda-turquoise-sliver","vayuda-turquoise-fragment","vayuda-turquoise-chunk","vayuda-turquoise-gemstone"],"b":"vagabonds-cracked-armor","l":"golden-fern","c":["ethereal-glimmershard","ethereal-crystal","ethereal-crystalscale-stone"],"k":["teachings-of-glory","guide-to-glory","philosophies-of-glory"],"w":"profaned-sprout"},"vodyanitsa":{"g":["varunada-lazurite-sliver","varunada-lazurite-fragment","varunada-lazurite-chunk","varunada-lazurite-gemstone"],"b":"unscorched-blossom-branch","l":"frostfairy-flower","c":["chimeric-core","symbiotic-chimeric-nucleus","prime-chimeric-nexus"],"k":["teachings-of-fortitude","guide-to-fortitude","philosophies-of-fortitude"],"w":"madmans-restraint"},"aloy":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"crystalline-bloom","l":"crystal-marrow","c":["spectral-husk","spectral-heart","spectral-nucleus"],"k":["teachings-of-freedom","guide-to-freedom","philosophies-of-freedom"],"w":"molten-moment"},"skirk":{"g":["shivada-jade-sliver","shivada-jade-fragment","shivada-jade-chunk","shivada-jade-gemstone"],"b":"ensnaring-gaze","l":"skysplit-gembloom","c":["meshing-gear","mechanical-spur-gear","artificed-dynamic-gear"],"k":["teachings-of-contention","guide-to-contention","philosophies-of-contention"],"w":"ascended-sample-knight"},"zibai":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"remnant-of-the-dreadwing","l":"glaze-lily","c":["tattered-warrant","immaculate-warrant","frost-etched-warrant"],"k":["teachings-of-gold","guide-to-gold","philosophies-of-gold"],"w":"ascended-sample-queen"},"illuga":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"cyclic-military-kuuvahki-core","l":"pine-amber","c":["broken-drive-shaft","reinforced-drive-shaft","precision-drive-shaft"],"k":["teachings-of-elysium","guide-to-elysium","philosophies-of-elysium"],"w":"eroded-horn"},"linnea":{"g":["prithiva-topaz-sliver","prithiva-topaz-fragment","prithiva-topaz-chunk","prithiva-topaz-gemstone"],"b":"plume-of-the-fallen-watcher","l":"etherwing-moth","c":["tattered-warrant","immaculate-warrant","frost-etched-warrant"],"k":["teachings-of-vagrancy","guide-to-vagrancy","philosophies-of-vagrancy"],"w":"elixir-of-the-heretic"}};
+const CHARS = [];
+REG.forEach(r => { r.col = r.col || EL[r.el][1]; r.chars = r.ch.split(',').map(s => { const [n,e] = s.split(':'); const c = {n, e, reg:r.id, key:n.replace(/[^A-Za-z]/g,'').toLowerCase()}; CHARS.push(c); return c; }); });
+OTHERS.split(',').forEach(s => { const [n,e] = s.split(':'); CHARS.push({n, e, reg:'autre', key:n.replace(/[^A-Za-z]/g,'').toLowerCase()}); });
+const SHAPES = {
+ tour:'M60 318V200h60v118M120 318V150l40-50 40 50v168M200 318V180h70v138M270 318V90l30-50 30 50v228M330 318V190h80v128M410 318V230h60v88',
+ pagode:'M80 318V230h360v88M110 230l20-40h260l20 40M150 190v-50h220v50M130 140l30-30h200l30 30M190 110V70h140v40M170 70l90-50 90 50',
+ dome:'M60 318V220h400v98M120 220c0-90 60-140 140-140s140 50 140 140M240 80V40h40v40M80 220V160h30v60M410 220V160h30v60',
+ palais:'M40 318V200h440v118M80 200V140h360v60M140 140V90h240v50M200 90l60-60 60 60M60 200v-30M460 200v-30',
+ pyramide:'M40 318l90-120h260l90 120M160 198l40-60h120l40 60M210 138l20-40h60l20 40M250 98V60h20v38',
+ maisons:'M40 318V230l40-40 40 40v88M120 318V210l50-50 50 50v108M220 318V240l35-35 35 35v78M290 318V200l45-45 45 45v118M380 318V235l40-40 40 40v83',
+ bulbes:'M60 318V210h400v108M110 210V150h60v60M140 150c-30-20-20-60 0-80 20 20 30 60 0 80M230 210V110h60v100M260 110c-40-25-25-75 0-100 25 25 40 75 0 100M350 210V150h60v60M380 150c-30-20-20-60 0-80 20 20 30 60 0 80'
+};
+const ASC = [[20,0,1,0,3,3,1,20000],[40,1,3,2,10,15,1,40000],[50,1,6,4,20,12,2,60000],[60,2,3,8,30,18,2,80000],[70,2,6,12,45,12,3,100000],[80,3,6,20,60,24,3,120000]]; // cap, gemTier, gemQty, boss, local, commonQty, commonTier, mora
+const TAL = [null,null,[1,3,1,6,0,0,12500],[2,2,2,3,0,0,17500],[2,4,2,4,0,0,25000],[2,6,2,6,0,0,30000],[2,9,2,9,0,0,37500],[3,4,3,4,1,0,120000],[3,6,3,6,1,0,260000],[3,12,3,9,2,0,450000],[3,16,3,12,2,1,700000]]; // bookTier, qty, commonTier, qty, weekly, crown, mora
+const GEMT = ['Éclat','Fragment','Morceau','Pierre'];
+const BOOKT = ['','Enseignements','Guide','Philosophies'];
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('fr-FR');
+const ini = n => n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+const ccol = c => EL[c.e][1];
+const mimg = (sl, col) => IT[sl] && IT[sl][1] ? `<img src="img/m/${sl}.webp" alt="" loading="lazy">` : `<span style="width:22px;height:22px;border-radius:6px;background:${col||'#c9ccd3'}"></span>`;
+const mname = sl => IT[sl] ? IT[sl][0] : sl;
+const art = c => 'img/p/' + c.key + '.webp', icon = c => 'img/i/' + c.key + '.webp';
+const eli = (e, sz) => ELI[e] ? `<img src="img/e/${ELI[e]}.png" alt="" width="${sz||20}" height="${sz||20}" style="vertical-align:-4px">` : '';
+const bgFade = col => `linear-gradient(170deg, #ffffff 0%, ${col}55 30%, ${col}cc 70%, ${col} 100%)`;
+const bgFlat = col => `linear-gradient(${col}4d, ${col}4d), #ffffff`;
+const fade = (col, a) => `radial-gradient(120% 90% at 50% 100%, ${col} 0%, ${col}${a} 45%, #ffffff 100%)`;
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 4200); }
+
+/* ---------- État ---------- */
+let me = {pseudo:'', uid:'', ar:0, succes:0, primos:0, persos:{}, maj:null, primosHist:[]};
+let ranking = [];
+try { const s = localStorage.getItem('teyvathub'); if (s) me = Object.assign(me, JSON.parse(s)); } catch(e) {}
+const owned = () => CHARS.filter(c => me.persos[c.key]);
+function stats(){
+  const o = owned(); const nivMoy = o.length ? o.reduce((a,c) => a + (me.persos[c.key].niv || 1), 0) / o.length : 0;
+  const score = Math.round(((Math.min(me.succes, TOTAL_SUCCES) / TOTAL_SUCCES) + (Math.min(me.ar,60) / 60) + (nivMoy / 90)) / 3 * 1000) / 10;
+  return {nivMoy:Math.round(nivMoy*10)/10, score};
+}
+
+/* ---------- Tableau de bord ---------- */
+function renderDash(){
+  const name = me.pseudo || 'Voyageur';
+  $('#herotitle').textContent = me.pseudo ? 'Le Teyvat de ' + me.pseudo : 'Teyvat Hub';
+  $('#pseudo').textContent = name;
+  $('#uidline').textContent = me.uid ? 'UID ' + me.uid : 'UID non renseigné';
+  $('#arv').textContent = me.ar ? 'AR ' + me.ar : 'AR —';
+  $('#primov').textContent = fmt(me.primos);
+  const o = owned();
+  $('#ownedcount').textContent = o.length;
+  $('#ownedsub').textContent = 'persos dans ta box sur ' + CHARS.length + ' référencés';
+  $('#worldmini').innerHTML = REG.map(r => { const p = Math.round(r.chars.filter(c => me.persos[c.key]).length / r.chars.length * 100); return `<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(r.n)}</span><b>${p} %</b></div><div class="bar"><i style="width:${p}%;background:${r.col}"></i></div></div>`; }).join('');
+  const top = o.slice().sort((a,b) => (me.persos[b.key].niv||0) - (me.persos[a.key].niv||0) || (me.persos[b.key].cons||0) - (me.persos[a.key].cons||0))[0];
+  if (top){ $('#topstar').innerHTML = `<img src="${art(top)}" alt="${esc(top.n)}">`; $('#avatar').innerHTML = `<img src="${icon(top)}" alt="">`; $('#topname').textContent = top.n; $('#topinfo').textContent = 'Niv. ' + (me.persos[top.key].niv||1) + ' · C' + (me.persos[top.key].cons||0); }
+  else { $('#topstar').innerHTML = '<span class="muted">Enregistre tes persos dans « Mes données »</span>'; $('#avatar').textContent = ini(name); $('#topname').textContent = 'Aucun perso'; $('#topinfo').textContent = ''; }
+  $('#updated').textContent = me.maj ? 'Dernière mise à jour : ' + new Date(me.maj).toLocaleString('fr-FR', {dateStyle:'medium', timeStyle:'short'}) : 'Pas encore de données : commence par « Mes données »';
+  renderRank(); try { renderConn(); } catch(e) {}
+}
+function renderRank(){
+  const st = stats();
+  let list = ranking.slice();
+  const ME = me.uid || 'moi';
+  if (!list.some(x => x.id === ME)) list.push({id:ME, pseudo:me.pseudo || 'Toi', ar:me.ar, succes:me.succes, nivMoy:st.nivMoy});
+  list = list.map(x => { const ar = Math.min(60, Math.max(0, +x.ar || 0)), su = Math.min(TOTAL_SUCCES, Math.max(0, +x.succes || 0)), nv = Math.min(90, Math.max(0, +x.nivMoy || 0)); return Object.assign({}, x, {pseudo:cleanText(x.pseudo) || 'Joueur', score: x.id === ME ? stats().score : Math.round((su / TOTAL_SUCCES + ar / 60 + nv / 90) / 3 * 1000) / 10}); });
+  list.sort((a,b) => (b.score||0) - (a.score||0));
+  const pos = list.findIndex(x => x.id === ME);
+  $('#rank').innerHTML = list.slice(0,6).map((x,i) => `<li${x.id === ME ? ' style="font-weight:700"' : ''}><span>${i+1}. ${esc(x.pseudo || 'Joueur')}</span><span>${esc(x.score ?? 0)}</span></li>`).join('') || '<li class="muted">Personne pour l\'instant</li>';
+  $('#yourank').textContent = 'Toi · ' + (pos >= 0 ? (pos+1) + (pos ? 'e' : 'er') : '—') + ' · score ' + st.score;
+  $('#youname').textContent = me.pseudo || 'Voyageur';
+}
+
+/* ---------- Région + persos ---------- */
+function renderRegion(id){
+  const i = Math.max(0, REG.findIndex(r => r.id === id)); const r = REG[i];
+  const prev = REG[(i + REG.length - 1) % REG.length].id, next = REG[(i + 1) % REG.length].id;
+  const have = r.chars.filter(c => me.persos[c.key]).length, pct = Math.round(have / r.chars.length * 100);
+  const arrows = `<a class="round side l" href="#region-${prev}" aria-label="Région précédente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><a class="round side r" href="#region-${next}" aria-label="Région suivante"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>`;
+  const down = (to, label) => `<a class="vnav b" href="#" data-scroll="${to}"><span>${label}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>`;
+  const up = (to, label) => `<a class="vnav t" href="#" data-scroll="${to}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span>${label}</span></a>`;
+  let h = `<div class="rsec" id="rs-0" style="background:${bgFade(r.col)}">${arrows}
+   <div class="rgrid">
+    <div class="city">${r.el ? `<img class="emb" src="img/e/${ELI[r.el]}.png" alt="Emblème ${EL[r.el][0]}">` : ''}<svg viewBox="0 0 520 320" style="width:92%;height:70%" role="img" aria-label="Illustration de ${esc(r.n)}"><path d="${SHAPES[r.s]}" fill="#fff" fill-opacity=".55" stroke="#16181d" stroke-width="2" stroke-linejoin="round"/><path d="M0 318h520" stroke="#16181d" stroke-width="2"/></svg></div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+     <span style="font-weight:600;font-size:15px">${r.el ? eli(r.el,22) + ' Nation ' + EL[r.el][0] : 'Région sans Archon'}</span>
+     <h1 class="rname">${esc(r.n.toUpperCase())}</h1>
+     <p style="margin:0;font-size:17px;color:#3a3f4a;max-width:480px">${esc(r.txt)}${r.city ? ' Ville principale : ' + esc(r.city) + '.' : ''}</p>
+     <div style="max-width:480px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:15px"><span>Persos de la région dans ta box</span><b>${pct} %</b></div>
+      <div class="bar" style="height:10px"><i style="width:${pct}%;background:${r.col}"></i></div>
+      <span class="sub">${have} sur ${r.chars.length} persos</span>
+     </div>
+    </div>
+   </div>${down(1,'Persos')}</div>`;
+  r.chars.forEach((c, k) => {
+    const p = me.persos[c.key], last = k === r.chars.length - 1;
+    const q = encodeURIComponent(c.n + ' Genshin Impact gameplay');
+    h += `<div class="rsec" id="rs-${k+1}" style="background:${bgFlat(r.col)}">${up(k, k ? 'Perso précédent' : 'Retour à la région')}${arrows}
+     <div class="pgrid">
+      <div class="ppic"><img src="${art(c)}" alt="${esc(c.n)}" loading="lazy"></div>
+      <div style="display:flex;flex-direction:column;gap:18px;justify-content:center">
+       <div><h2 style="font-size:clamp(30px,4vw,38px)">${esc(c.n)}</h2><span class="sub" style="color:#2a2e36">${eli(c.e,18)} ${EL[c.e][0]} · ${p ? 'dans ta box · niv. ' + (p.niv||1) + ' · C' + (p.cons||0) : 'pas encore obtenu'}</span></div>
+       <div class="box"><h3>Histoire</h3><p style="margin:0;color:#3a3f4a">Son histoire, ses liens et son rôle à ${esc(r.n)}. <a href="https://genshin-impact.fandom.com/fr/wiki/Special:Search?query=${encodeURIComponent(c.n)}" target="_blank" rel="noopener">Lire sa fiche sur le wiki</a></p></div>
+       <div class="box"><h3>Matériaux</h3><div class="mats">${(m => [m.g[3], m.b, m.l, m.c[2], m.k[2], m.w].map(sl => `<span class="mat" title="${esc(mname(sl))}">${mimg(sl)}</span>`).join(''))(MAT[c.key])}</div></div>
+       <div class="box"><h3>Gameplay</h3><a class="video" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#16181d" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span style="font-size:14px">Voir des vidéos de gameplay sur YouTube</span></a></div>
+       <a class="btn" href="#ressources" data-char="${esc(c.key)}" style="align-self:flex-start">Ressources pour le monter</a>
+      </div>
+     </div>${last ? down(0, 'Haut de la région') : down(k+2, 'Perso suivant')}</div>`;
+  });
+  const v = $('#v-region'); v.innerHTML = h;
+  v.querySelectorAll('[data-scroll]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('rs-' + a.dataset.scroll).scrollIntoView({behavior:'smooth'}); }));
+  v.querySelectorAll('[data-char]').forEach(a => a.addEventListener('click', () => { selChar = a.dataset.char; }));
+}
+
+/* ---------- Carte ---------- */
+function blob(r, i, s){ const pts = []; for (let k = 0; k < 28; k++){ const a = k / 28 * Math.PI * 2, rr = r.r * s * (0.86 + 0.09 * Math.sin(a * 3 + i * 2.3) + 0.05 * Math.sin(a * 5 + i)); pts.push([r.x + Math.cos(a) * rr, r.y + Math.sin(a) * rr * 0.86]); } return pts; }
+function renderMap2D(){
+  let h = '<rect width="1000" height="800" fill="#eef4f8"/>';
+  REG.forEach((r,i) => { const pts = blob(r,i,1).map(p => p.map(Math.round).join(',')).join(' '); const pct = Math.round(r.chars.filter(c => me.persos[c.key]).length / r.chars.length * 100);
+    h += `<a class="reg" href="#region-${r.id}" aria-label="${esc(r.n)}, ${pct} % des persos"><polygon points="${pts}" fill="${r.col}" fill-opacity=".35" stroke="#16181d" stroke-width="2" stroke-linejoin="round"/><circle cx="${r.x}" cy="${r.y - 14}" r="6" fill="${r.col}" stroke="#16181d" stroke-width="1.5"/><text x="${r.x}" y="${r.y + 14}" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="22" fill="#16181d">${esc(r.n)}</text><text x="${r.x}" y="${r.y + 36}" text-anchor="middle" font-size="15" font-family="Inter, sans-serif" fill="#3a3f4a">${pct} %</text></a>`; });
+  $('#map2d').innerHTML = h;
+}
+let three = null, run3d = false;
+function loadThree(){ return new Promise((ok, ko) => { if (window.THREE) return ok(); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+async function start3D(){
+  $('#maphint').textContent = 'Chargement de la vue 3D…';
+  try { await loadThree(); } catch(e){ $('#maphint').textContent = 'La vue 3D n\'a pas pu se charger. La vue 2D reste disponible.'; return; }
+  $('#maphint').textContent = 'Glisse pour tourner, molette ou pincement pour zoomer, clique une région pour l\'ouvrir. Positions approximatives.';
+  const T = window.THREE, cv = $('#map3d'), wrap = $('#mapwrap'), lab = $('#labels3d');
+  if (!three){
+    const ren = new T.WebGLRenderer({canvas:cv, antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.setClearColor(0xeef4f8);
+    const sc = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, 1, 5000);
+    sc.add(new T.HemisphereLight(0xffffff, 0x9aa6b2, 0.55)); const dl = new T.DirectionalLight(0xffffff, 0.45); dl.position.set(300, 600, 200); sc.add(dl);
+    const sea = new T.Mesh(new T.CircleGeometry(700, 64), new T.MeshLambertMaterial({color:0xdbe7ef})); sea.rotation.x = -Math.PI/2; sc.add(sea);
+    const meshes = [], labels = [];
+    REG.forEach((r,i) => {
+      const pts = blob(r,i,1).map(p => new T.Vector2(p[0] - 500, -(p[1] - 400))); const shape = new T.Shape(pts);
+      const g = new T.ExtrudeGeometry(shape, {depth:1, bevelEnabled:false});
+      g.rotateX(-Math.PI/2);
+      const m = new T.Mesh(g, new T.MeshLambertMaterial({color:new T.Color(r.col)})); m.userData.r = r; sc.add(m); meshes.push(m);
+      const sp = document.createElement('span'); sp.textContent = r.n; lab.appendChild(sp); labels.push(sp);
+    });
+    three = {ren, sc, cam, meshes, labels, rot:0.6, tilt:0.95, dist:1150, drag:null};
+    const ray = new T.Raycaster(), v = new T.Vector2();
+    let moved = 0;
+    cv.addEventListener('pointerdown', e => { three.drag = [e.clientX, e.clientY]; moved = 0; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => { if (!three.drag) return; const dx = e.clientX - three.drag[0], dy = e.clientY - three.drag[1]; moved += Math.abs(dx) + Math.abs(dy); three.rot -= dx * 0.008; three.tilt = Math.min(1.45, Math.max(0.35, three.tilt - dy * 0.005)); three.drag = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointerup', e => { three.drag = null; cv.style.cursor = 'grab'; if (moved < 6){ const b = cv.getBoundingClientRect(); v.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(v, three.cam); const hit = ray.intersectObjects(three.meshes)[0]; if (hit) location.hash = 'region-' + hit.object.userData.r.id; } });
+    cv.addEventListener('wheel', e => { e.preventDefault(); three.dist = Math.min(2000, Math.max(450, three.dist + e.deltaY)); }, {passive:false});
+  }
+  three.meshes.forEach(m => { const r = m.userData.r; const pct = r.chars.filter(c => me.persos[c.key]).length / r.chars.length; m.scale.y = 10 + pct * 90; });
+  run3d = true; requestAnimationFrame(loop3d);
+}
+function loop3d(){
+  if (!run3d || !three) return;
+  const {ren, sc, cam, meshes, labels} = three, wr = $('#mapwrap'), w = wr.clientWidth, h = wr.clientHeight;
+  if (w && h && (three.w !== w || three.h !== h)) { three.w = w; three.h = h; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  if (!three.drag) three.rot += 0.0015;
+  cam.position.set(Math.sin(three.rot) * Math.cos(three.tilt) * three.dist, Math.sin(three.tilt) * three.dist, Math.cos(three.rot) * Math.cos(three.tilt) * three.dist); cam.lookAt(0, 0, 0);
+  ren.render(sc, cam);
+  meshes.forEach((m, i) => { const r = m.userData.r; const p = new window.THREE.Vector3(r.x - 500, m.scale.y + 12, r.y - 400).project(cam); labels[i].style.left = ((p.x + 1) / 2 * w) + 'px'; labels[i].style.top = ((1 - p.y) / 2 * h) + 'px'; labels[i].style.display = p.z < 1 ? 'block' : 'none'; });
+  requestAnimationFrame(loop3d);
+}
+function setMap(mode){
+  $('#m2').setAttribute('aria-pressed', mode === 2); $('#m3').setAttribute('aria-pressed', mode === 3);
+  $('#map2d').style.display = mode === 2 ? 'block' : 'none'; $('#map3d').style.display = mode === 3 ? 'block' : 'none'; $('#labels3d').style.display = mode === 3 ? 'block' : 'none';
+  if (mode === 3) start3D(); else { run3d = false; $('#maphint').textContent = 'Positions approximatives, ce n\'est pas la carte officielle du jeu.'; }
+}
+$('#m2').addEventListener('click', () => setMap(2)); $('#m3').addEventListener('click', () => setMap(3));
+
+/* ---------- Recherche + améliorer ---------- */
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function renderSearch(){
+  const q = norm($('#q').value.trim());
+  if (!q){ $('#sres').innerHTML = ''; return; }
+  const rs = REG.filter(r => norm(r.n).includes(q)).map(r => `<a class="chip" href="#region-${r.id}"><span class="dot" style="background:${r.col}"></span>${esc(r.n)} · région</a>`);
+  const cs = CHARS.filter(c => norm(c.n).includes(q) || norm(EL[c.e][0]).includes(q)).slice(0,24).map(c => `<a class="chip" href="#ressources" data-char="${c.key}"><img src="${icon(c)}" alt="">${esc(c.n)}${me.persos[c.key] ? ' · niv. ' + (me.persos[c.key].niv||1) : ''}</a>`);
+  $('#sres').innerHTML = rs.concat(cs).join('') || '<span class="muted">Aucun résultat</span>';
+}
+$('#q').addEventListener('input', renderSearch); $('#sform').addEventListener('submit', e => e.preventDefault());
+$('#sres').addEventListener('click', e => { const a = e.target.closest('[data-char]'); if (a) selChar = a.dataset.char; });
+function renderAmeliorer(){
+  const q = norm($('#aq').value.trim()), only = $('#onlyOwned').checked;
+  const list = CHARS.filter(c => (!only || me.persos[c.key]) && (!q || norm(c.n).includes(q)));
+  $('#acards').innerHTML = list.map(c => { const p = me.persos[c.key]; return `<a class="pcard" href="#ressources" data-char="${c.key}"><img src="${icon(c)}" alt="" loading="lazy"><b>${esc(c.n)}</b><span>${p ? 'Niv. ' + (p.niv||1) + ' · C' + (p.cons||0) : 'Pas obtenu'}</span></a>`; }).join('') || `<p class="muted">${only ? 'Aucun perso enregistré. Coche tes persos dans « Mes données » ou décoche le filtre.' : 'Aucun résultat'}</p>`;
+}
+$('#aq').addEventListener('input', renderAmeliorer); $('#onlyOwned').addEventListener('change', renderAmeliorer); $('#aform').addEventListener('submit', e => e.preventDefault());
+$('#acards').addEventListener('click', e => { const a = e.target.closest('[data-char]'); if (a) selChar = a.dataset.char; });
+
+/* ---------- Ressources ---------- */
+let selChar = null;
+function row(sl, qty, col){ return `<div class="rrow"><div class="sq">${mimg(sl, col)}</div><span>${esc(mname(sl))}</span><b>${typeof qty === 'number' ? fmt(qty) : esc(qty)}</b></div>`; }
+function renderRes(){
+  const c = CHARS.find(x => x.key === selChar) || owned()[0] || CHARS[0]; selChar = c.key;
+  const p = me.persos[c.key] || {}, niv = p.niv || 1, col = ccol(c), r = REG.find(x => x.id === c.reg);
+  $('#resname').textContent = c.n; $('#respic').innerHTML = `<img src="${art(c)}" alt="${esc(c.n)}">`;
+  $('#resinfo').innerHTML = eli(c.e,18) + ' ' + esc(EL[c.e][0]) + ' · ' + (p.niv ? 'niv. ' + p.niv + ' · C' + (p.cons||0) : 'pas encore obtenu');
+  const target = +$('#tLvl').value, tal = +$('#tTal').value;
+  const asc = p.asc ?? ASC.filter(a => niv > a[0]).length;
+  const need = ASC.filter((a, k) => k >= asc && a[0] < target);
+  $('#resintro').textContent = `Pour passer ${c.n} du niveau ${niv} au niveau ${target}, et ses 3 aptitudes au niveau ${tal}.`;
+  if (!need.length) $('#resAsc').innerHTML = '<p class="muted">Rien à faire : il a déjà atteint ce palier.</p>';
+  else {
+    const gem = [0,0,0,0], com = [0,0,0,0]; let boss = 0, loc = 0, mora = 0;
+    need.forEach(a => { gem[a[1]] += a[2]; boss += a[3]; loc += a[4]; com[a[6]] += a[5]; mora += a[7]; });
+    const m = MAT[c.key];
+    let h = gem.map((q,t) => q ? row(m.g[t], q, col) : '').join('');
+    if (boss) h += row(m.b, boss);
+    h += row(m.l, loc);
+    h += com.map((q,t) => q ? row(m.c[t-1], q) : '').join('');
+    h += row('mora', mora);
+    $('#resAsc').innerHTML = h;
+  }
+  const t = p.tal || [1,1,1]; const bk = [0,0,0,0], cm = [0,0,0,0]; let wk = 0, cr = 0, mo = 0;
+  t.forEach(cur => { for (let l = (cur||1) + 1; l <= tal; l++){ const x = TAL[l]; bk[x[0]] += x[1]; cm[x[2]] += x[3]; wk += x[4]; cr += x[5]; mo += x[6]; } });
+  const m = MAT[c.key];
+  let h = bk.map((q,k) => q ? row(m.k[k-1], q) : '').join('');
+  h += cm.map((q,k) => q ? row(m.c[k-1], q) : '').join('');
+  if (wk) h += row(m.w, wk);
+  if (cr) h += row('crown-of-insight', cr);
+  if (mo) h += row('mora', mo);
+  $('#resTal').innerHTML = h || '<p class="muted">Ses aptitudes sont déjà à ce niveau.</p>';
+}
+$('#tLvl').addEventListener('change', renderRes); $('#tTal').addEventListener('change', renderRes);
+
+/* ---------- Équipe ---------- */
+function renderEquipe(){
+  const o = owned();
+  $('#byelem').innerHTML = Object.keys(EL).map(k => { const l = o.filter(c => c.e === k); return l.length ? `<div><b>${eli(k,20)} ${EL[k][0]}</b><div class="results" style="justify-content:flex-start;margin-top:6px">${l.map(c => `<span class="chip"><img src="${icon(c)}" alt="">${esc(c.n)} · niv. ${me.persos[c.key].niv||1}</span>`).join('')}</div></div>` : ''; }).join('') || '<p class="muted">Aucun perso enregistré pour l\'instant.</p>';
+}
+
+/* ---------- Mes données ---------- */
+function renderForm(){
+  $('#fPseudo').value = me.pseudo || ''; $('#fUid').value = me.uid || ''; $('#fAr').value = me.ar || ''; $('#fSucc').value = me.succes || ''; $('#fPrimo').value = me.primos || '';
+  const groups = REG.map(r => ({n:r.n, col:r.col, chars:r.chars})).concat([{n:'Autres', col:'#8a8f99', chars:CHARS.filter(c => c.reg === 'autre')}]);
+  $('#boxform').innerHTML = groups.map(g => `<div class="regblock"><h3><span class="dot" style="background:${g.col}"></span>${esc(g.n)}</h3>${g.chars.map(c => { const p = me.persos[c.key]; return `<div class="crow" data-k="${c.key}"><label><input type="checkbox" ${p ? 'checked' : ''}> <img src="${icon(c)}" alt="" loading="lazy"> <span>${esc(c.n)}</span> <span class="sub">${eli(c.e,16)}</span></label><input type="number" min="1" max="90" value="${p ? (p.niv||1) : ''}" placeholder="Niv." aria-label="Niveau de ${esc(c.n)}" ${p ? '' : 'disabled'}><input type="number" min="0" max="6" value="${p ? (p.cons||0) : ''}" placeholder="C" aria-label="Constellation de ${esc(c.n)}" ${p ? '' : 'disabled'}></div>`; }).join('')}</div>`).join('');
+}
+$('#boxform').addEventListener('change', e => { if (e.target.type !== 'checkbox') return; const row = e.target.closest('.crow'); row.querySelectorAll('input[type=number]').forEach((x,i) => { x.disabled = !e.target.checked; if (e.target.checked && !x.value) x.value = i ? 0 : 1; }); });
+function readForm(){
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, Math.round(+v || 0)));
+  const persos = {};
+  document.querySelectorAll('#boxform .crow').forEach(r => { const [cb, n, c] = r.querySelectorAll('input'); if (cb.checked){ const old = me.persos[r.dataset.k] || {}; persos[r.dataset.k] = Object.assign({}, old, {niv:clamp(n.value,1,90), cons:clamp(c.value,0,6)}); } });
+  const primos = clamp($('#fPrimo').value, 0, 1e7);
+  const hist = (me.primosHist || []).slice(-60); if (primos !== me.primos) hist.push({d:Date.now(), v:primos});
+  return Object.assign({}, me, {pseudo:$('#fPseudo').value.trim().slice(0,24), uid:$('#fUid').value.replace(/\D/g,'').slice(0,10), ar:clamp($('#fAr').value,0,60), succes:clamp($('#fSucc').value,0,5000), primos, persos, primosHist:hist, maj:Date.now()});
+}
+let saving = false;
+async function save(next){
+  me = next; try { localStorage.setItem('teyvathub', JSON.stringify(me)); $('#savemsg').textContent = 'Enregistré dans ce navigateur.'; } catch(e){ $('#savemsg').textContent = 'Impossible d\'enregistrer dans ce navigateur.'; }
+  renderDash();
+}
+$('#save').addEventListener('click', () => save(readForm()));
+$('#wipe').addEventListener('click', () => { $('#wipeAsk').style.display = 'none'; $('#wipeConfirm').style.display = 'flex'; });
+$('#wipeNo').addEventListener('click', () => { $('#wipeAsk').style.display = ''; $('#wipeConfirm').style.display = 'none'; });
+$('#wipeYes').addEventListener('click', async () => {
+  $('#wipeYes').disabled = true; $('#wipeYes').textContent = 'Suppression…';
+  let err = '';
+  try { localStorage.removeItem('teyvathub'); sessionStorage.clear(); } catch(e) {}
+  me = {pseudo:'', uid:'', ar:0, succes:0, primos:0, persos:{}, maj:null, primosHist:[]};
+  $('#wipeYes').disabled = false; $('#wipeYes').textContent = 'Oui, tout supprimer'; $('#wipeAsk').style.display = ''; $('#wipeConfirm').style.display = 'none';
+  toast(err ? 'Suppression incomplète : ' + err : 'Toutes tes données ont été supprimées.');
+  location.hash = 'accueil'; route(); openGate();
+});
+$('#good').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (!Array.isArray(j.characters)) throw new Error('pas de liste « characters »');
+    let n = 0, miss = [];
+    const persos = Object.assign({}, me.persos);
+    j.characters.forEach(ch => { const k = String(ch.key || '').toLowerCase(); const c = CHARS.find(x => x.key === k); if (!c){ if (!/traveler/.test(k)) miss.push(ch.key); return; } const t = ch.talent || {}; persos[k] = {niv:+ch.level || 1, cons:+ch.constellation || 0, asc:+ch.ascension || 0, tal:[t.auto||1, t.skill||1, t.burst||1]}; n++; });
+    me.persos = persos; renderForm();
+    $('#goodmsg').textContent = n + ' persos importés' + (miss.length ? ' · inconnus du site : ' + miss.slice(0,6).join(', ') + (miss.length > 6 ? '…' : '') : '') + '. Clique sur Enregistrer.';
+  } catch(err){ $('#goodmsg').textContent = 'Fichier non reconnu : ' + err.message; }
+  e.target.value = '';
+});
+
+/* ---------- Actualiser + partager ---------- */
+
+$('#btnShare').addEventListener('click', async () => {
+  toast('Création de l\'image…');
+  try {
+    if (!window.html2canvas) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    const cv = await html2canvas($('#tableau'), {backgroundColor:'#ffffff', scale:2});
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    const url = URL.createObjectURL(blob), aEl = document.createElement('a'); aEl.href = url; aEl.download = 'teyvat-hub-' + (me.pseudo || 'voyageur').replace(/[^\w-]/g,'') + '.png'; document.body.appendChild(aEl); aEl.click(); aEl.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('Image enregistrée. Tu peux l\'envoyer à tes amis.');
+  } catch(e){ toast('L\'image n\'a pas pu être créée' + (e && e.message ? ' : ' + e.message : '') + '.'); }
+});
+
+
+/* ---------- Connexion par UID + données du robot ---------- */
+const REPO = 'Cayxx/teyvat-hub';
+let wStep = 0;
+const SERVERS = {'6':'Amérique','7':'Europe','8':'Asie','9':'TW, HK, MO','1':'Chine','2':'Chine','5':'Chine'};
+const cleanText = v => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 24);
+function uidCheck(v){ const u = String(v).replace(/\D/g,''); if (!u) return [null, '']; if (u.length < 9) return [null, 'Il manque des chiffres.']; if (!SERVERS[u[u.length === 10 ? 1 : 0]]) return [null, 'UID inconnu.']; return [u, 'Serveur ' + SERVERS[u[u.length === 10 ? 1 : 0]]]; }
+function showStep(n){ wStep = n; document.querySelectorAll('#gate .wz').forEach(w => w.classList.toggle('on', +w.dataset.s === n)); document.querySelectorAll('#gate .dots i').forEach((d,i) => d.classList.toggle('on', i === n)); }
+function renderConn(){ const d = $('#conndot'); if (d) d.style.background = me.maj ? 'var(--g)' : me.uid ? '#e0a800' : '#c9ccd3'; }
+function openGate(){ $('#wUid').value = me.uid || ''; $('#wUid').dispatchEvent(new Event('input')); showStep(0); $('#gate').classList.add('on'); }
+function closeGate(){ $('#gate').classList.remove('on'); if (location.hash === '#connexion') history.replaceState(null, '', '#accueil'); }
+async function fetchJSON(path){ const r = await fetch(path + '?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw new Error(r.status); return r.json(); }
+function applyPlayer(x){
+  const persos = Object.assign({}, me.persos);
+  Object.keys(x.persos || {}).forEach(k => { const p = x.persos[k]; if (CHARS.some(c => c.key === k)) persos[k] = Object.assign({}, persos[k], {niv:Math.min(90, Math.max(1, +p.niv || 1)), cons:Math.min(6, Math.max(0, +p.cons || 0))}); });
+  me = Object.assign({}, me, {pseudo: cleanText(x.pseudo) || me.pseudo, ar: Math.min(60, Math.max(0, +x.ar || 0)) || me.ar, succes: Math.min(TOTAL_SUCCES, Math.max(0, +x.succes || 0)) || me.succes, persos, maj: x.maj || Date.now(), robot: x.maj});
+  try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {}
+}
+async function loadPlayer(uid, quiet){
+  try { const x = await fetchJSON('data/joueurs/' + uid + '.json'); if (x && x.uid === uid){ if (x.maj !== me.robot) { applyPlayer(x); if (!quiet) toast('Profil mis à jour.'); } return x; } } catch(e) {}
+  return null;
+}
+async function loadRanking(){ try { const r = await fetchJSON('data/classement.json'); ranking = (r.joueurs || []).map(j => Object.assign({}, j, {id:j.uid})); } catch(e) { ranking = []; } renderRank(); }
+$('#wUid').addEventListener('input', e => { const [u, msg] = uidCheck(e.target.value); $('#wUidErr').textContent = msg; $('#wUidErr').style.color = u ? '#1d7a4c' : '#b3261e'; $('#w1next').disabled = !u; });
+$('#wUid').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#w1next').disabled) $('#w1next').click(); });
+$('#w1next').addEventListener('click', async () => {
+  const [u, srv] = uidCheck($('#wUid').value); if (!u) return;
+  if (u !== me.uid){ me = {pseudo:'', uid:u, ar:0, succes:0, primos:0, persos:{}, maj:null, primosHist:[]}; }
+  try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {}
+  $('#w2uid').textContent = 'UID ' + u + ' · ' + srv; $('#w2title').textContent = 'Recherche…'; $('#w2state').textContent = 'Recherche de ton profil…'; $('#w2av').textContent = '?'; $('#w2join').style.display = 'none';
+  showStep(1);
+  const x = await loadPlayer(u, true);
+  if (x){ $('#w2title').textContent = 'Salut ' + (cleanText(x.pseudo) || 'voyageur') + ' !'; $('#w2av').textContent = (cleanText(x.pseudo) || '?')[0].toUpperCase(); $('#w2state').textContent = 'AR ' + (+x.ar || '?') + ' · ' + (+x.succes || 0) + ' succès · ' + Object.keys(x.persos || {}).length + ' persos importés'; }
+  else { $('#w2title').textContent = 'Profil pas encore suivi'; $('#w2state').textContent = 'Tu peux déjà explorer le site et cocher tes persos.'; $('#wJoin').href = 'https://github.com/' + REPO + '/issues/new?template=rejoindre.yml&title=' + encodeURIComponent('Rejoindre : ' + u) + '&uid=' + u; $('#w2join').style.display = 'flex'; }
+  route();
+});
+$('#w2back').addEventListener('click', () => showStep(0));
+$('#w2done').addEventListener('click', () => { me.onb = me.onb || Date.now(); try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {} closeGate(); route(); loadRanking(); });
+$('#btnWipeTop').addEventListener('click', () => { location.hash = '#donnees'; setTimeout(() => { $('#wipe').click(); $('#wipeConfirm').scrollIntoView({behavior:'smooth', block:'center'}); }, 150); });
+$('#btnRefresh').addEventListener('click', async () => { if (!me.uid) { openGate(); return; } const x = await loadPlayer(me.uid); toast(x ? 'Données du robot : ' + new Date(x.maj).toLocaleString('fr-FR', {dateStyle:'short', timeStyle:'short'}) : 'Ton UID n\'est pas encore suivi par le robot.'); route(); loadRanking(); });
+/* ---------- Navigation ---------- */
+const VIEWS = ['accueil','region','carte','recherche','ameliorer','ressources','equipe','donnees','connexion'];
+function route(){
+  const h = location.hash.slice(1) || 'accueil';
+  if (h === 'connexion'){ openGate(); }
+  let v = h.startsWith('region') ? 'region' : (h === 'tableau' || h === 'connexion') ? 'accueil' : (VIEWS.includes(h) ? h : 'accueil');
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $('#hometab').classList.toggle('on', v !== 'accueil');
+  if (v !== 'carte') run3d = false;
+  if (v === 'accueil'){ renderDash(); if (h === 'tableau') document.getElementById('tableau').scrollIntoView(); else scrollTo(0,0); return; }
+  scrollTo(0,0);
+  if (v === 'region') renderRegion(h.slice(7) || 'mondstadt');
+  if (v === 'carte'){ renderMap2D(); setMap($('#m3').getAttribute('aria-pressed') === 'true' ? 3 : 2); }
+  if (v === 'recherche') renderSearch();
+  if (v === 'ameliorer') renderAmeliorer();
+  if (v === 'ressources') renderRes();
+  if (v === 'equipe') renderEquipe();
+  if (v === 'donnees') renderForm();
+}
+addEventListener('hashchange', route);
+route();
+openGate();
+
+/* ---------- Démarrage ---------- */
+(async () => {
+  loadRanking();
+  if (!me.uid || !me.onb) { openGate(); return; }
+  await loadPlayer(me.uid, true); route(); renderConn();
+  setInterval(() => { if (me.uid) loadPlayer(me.uid).then(() => { route(); }); loadRanking(); }, 10 * 60 * 1000);
+})();
+}
+</script>
+</body>
+</html>

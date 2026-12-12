@@ -1,0 +1,43 @@
+name: Robot de mise à jour
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: robot
+  cancel-in-progress: false
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ajouter un joueur (ticket « Rejoindre »)
+        if: github.event_name == 'issues' && startsWith(github.event.issue.title, 'Rejoindre')
+        env:
+          BODY: ${{ github.event.issue.body }}
+          TITLE: ${{ github.event.issue.title }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          UID_J=$(printf '%s\n%s' "$TITLE" "$BODY" | grep -oE '\b[0-9]{9,10}\b' | head -1 || true)
+          if [ -z "$UID_J" ]; then gh issue comment "$NUM" -b "UID introuvable dans le ticket." -R "$GITHUB_REPOSITORY"; gh issue close "$NUM" -R "$GITHUB_REPOSITORY"; exit 0; fi
+          node -e 'const fs=require("fs");const l=JSON.parse(fs.readFileSync("joueurs.json"));const u=process.argv[1];if(!l.includes(u))l.push(u);fs.writeFileSync("joueurs.json",JSON.stringify(l,null,1)+"\n")' "$UID_J"
+          gh issue comment "$NUM" -b "UID $UID_J ajouté ✅ Ton profil apparaît sur le site d'ici quelques minutes." -R "$GITHUB_REPOSITORY"
+          gh issue close "$NUM" -R "$GITHUB_REPOSITORY"
+      - name: Récupérer les profils (Enka.Network)
+        if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'Rejoindre')
+        run: node scripts/update.mjs
+      - name: Enregistrer
+        run: |
+          git config user.name "teyvat-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A joueurs.json data
+          git diff --cached --quiet || (git commit -m "Robot : mise à jour des profils" && git push)

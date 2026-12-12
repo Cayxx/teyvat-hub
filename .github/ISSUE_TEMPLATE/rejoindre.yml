@@ -1,0 +1,11 @@
+name: Rejoindre Teyvat Hub
+description: Ajoute ton UID pour que le robot suive ton profil
+title: "Rejoindre : "
+body:
+  - type: input
+    id: uid
+    attributes:
+      label: Ton UID Genshin
+      description: 9 ou 10 chiffres (menu Paimon). Active « Afficher les détails des personnages » dans ta vitrine en jeu pour importer niveaux et constellations.
+    validations:
+      required: true
