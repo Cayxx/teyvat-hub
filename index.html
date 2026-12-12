@@ -357,6 +357,7 @@ a.card:hover{transform:translateY(-3px)}
         <a class="btn big" id="wJoin" target="_blank" rel="noopener">Rejoindre (via GitHub)</a>
         <span class="sub">Pas de compte GitHub ? Envoie ton UID à l'admin du site.</span>
       </div>
+      <a class="btn big" href="#donnees" id="w2hyl">Importer toute ma box depuis HoYoLAB</a>
       <button class="btn dark big" id="w2done">Accéder au site</button>
       <button class="linkbtn" id="w2back">Changer d'UID</button>
     </div>
@@ -380,7 +381,17 @@ a.card:hover{transform:translateY(-3px)}
 <section class="view" id="v-donnees">
   <div class="wrap" style="padding-top:100px;max-width:960px">
     <h1 style="font-size:clamp(30px,5vw,40px)">Mes données</h1>
-    <p class="muted" style="margin:8px 0 22px">Le robot importe ton pseudo, ton AR, tes succès et les persos de ta vitrine. Ici tu complètes le reste à la main ou avec un fichier GOOD (AkashaScanner, Inventory Kamera). Ces ajouts restent dans ce navigateur.</p>
+    <p class="muted" style="margin:8px 0 22px">Importe ton compte HoYoLAB ci-dessous, ou complète à la main ou avec un fichier GOOD (AkashaScanner, Inventory Kamera).</p>
+    <div class="hyl" style="border:1.5px solid #16181d;border-radius:18px;padding:18px 20px;margin:0 0 26px;display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-size:20px">Importer depuis HoYoLAB</h2>
+      <p class="muted" style="margin:0">Récupère toute ta box (niveaux, constellations), ton exploration, tes jours actifs et les Abysses. Tu te connectes toi-même sur HoYoLAB : ni mot de passe ni cookie ne passent par ce site, seules tes stats arrivent ici.</p>
+      <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+        <li><b>Une seule fois :</b> glisse ce bouton dans ta barre de favoris → <a class="btn dark" id="bmLink" href="#" title="Glisse-moi dans tes favoris">⭐ Teyvat Hub</a><br><span class="sub">Sur téléphone : crée un favori (n'importe quelle page), modifie-le, remplace son adresse par le code copié avec <button type="button" class="linkbtn" id="bmCopy">ce bouton</button>, et nomme-le « Teyvat Hub ».</span></li>
+        <li>Ouvre <a href="https://act.hoyolab.com/app/community-game-records-sea/index.html#/ys" target="_blank" rel="noopener">ton Bilan des combats sur HoYoLAB</a> et connecte-toi (Google ou mot de passe), directement chez HoYoLAB.</li>
+        <li>Quand tes persos s'affichent, clique sur le favori <b>⭐ Teyvat Hub</b> (sur téléphone : tape « Teyvat Hub » dans la barre d'adresse et choisis le favori). Tu reviens ici avec tout importé.</li>
+      </ol>
+      <span class="sub" id="hylLast"></span>
+    </div>
     <form id="dform" class="form" autocomplete="off">
       <label class="field">Pseudo<input id="fPseudo" maxlength="24"></label>
       <label class="field">UID<input id="fUid" inputmode="numeric" maxlength="10"></label>
@@ -476,7 +487,7 @@ function renderDash(){
   const name = me.pseudo || 'Voyageur';
   $('#herotitle').textContent = me.pseudo ? 'Le Teyvat de ' + me.pseudo : 'Teyvat Hub';
   $('#pseudo').textContent = name;
-  $('#uidline').textContent = me.uid ? 'UID ' + me.uid : 'UID non renseigné';
+  $('#uidline').textContent = (me.uid ? 'UID ' + me.uid : 'UID non renseigné') + (me.jours ? ' · ' + me.jours + ' jours actifs' : '') + (me.abysses ? ' · Abysses ' + me.abysses : '');
   $('#arv').textContent = me.ar ? 'AR ' + me.ar : 'AR —';
   $('#primov').textContent = fmt(me.primos);
   const o = owned();
@@ -521,7 +532,11 @@ function renderRegion(id){
       <div style="display:flex;justify-content:space-between;font-size:15px"><span>Persos de la région dans ta box</span><b>${pct} %</b></div>
       <div class="bar" style="height:10px"><i style="width:${pct}%;background:${r.col}"></i></div>
       <span class="sub">${have} sur ${r.chars.length} persos</span>
-     </div>
+     </div>${me.expl && me.expl[r.id] != null ? `
+     <div style="max-width:480px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:15px"><span>Exploration (HoYoLAB)</span><b>${me.expl[r.id]} %</b></div>
+      <div class="bar" style="height:10px"><i style="width:${me.expl[r.id]}%;background:${r.col}"></i></div>
+     </div>` : ''}
     </div>
    </div>${down(1,'Persos')}</div>`;
   r.chars.forEach((c, k) => {
@@ -782,12 +797,36 @@ function route(){
 }
 addEventListener('hashchange', route);
 route();
-openGate();
 
+
+/* ---------- Import HoYoLAB (favori) ---------- */
+const BM_CODE = "javascript:(()=>{let v;document.querySelectorAll('*').forEach(e=>{const x=e.__vue__;if(!v&&x&&x.$data&&x.$data.pageData&&x.$data.pageData.avatars&&x.$data.pageData.avatars.length)v=x});if(!v){alert('Teyvat Hub : ouvre ton Bilan des combats Genshin sur HoYoLAB (connecté), attends que tes persos s’affichent, puis reclique.');return}const d=v.$data.pageData,s=d.stats||{},p={},e={};d.avatars.forEach(a=>p[a.id]=[a.level,a.actived_constellation_num]);(d.world_explorations||[]).forEach(x=>{if(!x.parent_id)e[x.id]=x.exploration_percentage});const o={v:1,n:d.role&&d.role.nickname,ar:d.role&&d.role.level,su:s.achievement_number,j:s.active_day_number,ab:s.spiral_abyss,p:p,e:e};location.href='https://cayxx.github.io/teyvat-hub/#hoyolab='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))})()";
+const EXPL = {mondstadt:1, liyue:2, inazuma:4, sumeru:8, fontaine:9, natlan:15, 'nod-krai':17, snezhnaya:20};
+$('#bmLink').href = BM_CODE;
+$('#bmLink').addEventListener('click', e => { e.preventDefault(); toast('Glisse ce bouton dans ta barre de favoris, puis utilise-le sur HoYoLAB.'); });
+$('#bmCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(BM_CODE); toast('Code copié : colle-le comme adresse du favori.'); } catch(e) { prompt('Copie ce code :', BM_CODE); } });
+$('#w2hyl').addEventListener('click', () => { me.onb = me.onb || Date.now(); try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {} closeGate(); });
+function renderHyl(){ $('#hylLast').textContent = me.hoyolab ? 'Dernier import HoYoLAB : ' + new Date(me.hoyolab).toLocaleString('fr-FR', {dateStyle:'medium', timeStyle:'short'}) : ''; }
+async function importHoyolab(){
+  const m = location.hash.match(/^#hoyolab=(.+)$/); if (!m) return false;
+  history.replaceState(null, '', '#accueil');
+  let o; try { o = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch(e) { toast('Import HoYoLAB illisible, réessaie.'); return false; }
+  let map = {}; try { map = await fetchJSON('scripts/avatars.json'); } catch(e) {}
+  const persos = {}; let n = 0;
+  Object.keys(o.p || {}).forEach(id => { const k = map[id], v = o.p[id]; if (k && CHARS.some(c => c.key === k)) { persos[k] = Object.assign({}, me.persos[k], {niv:Math.min(90, Math.max(1, +v[0] || 1)), cons:Math.min(6, Math.max(0, +v[1] || 0))}); n++; } });
+  const expl = {}; Object.keys(EXPL).forEach(r => { const v = (o.e || {})[EXPL[r]]; if (v != null) expl[r] = Math.min(100, Math.max(0, +v / 10)); });
+  me = Object.assign({}, me, {pseudo: cleanText(o.n) || me.pseudo, ar: Math.min(60, Math.max(0, +o.ar || 0)) || me.ar, succes: Math.min(TOTAL_SUCCES, Math.max(0, +o.su || 0)) || me.succes, jours: +o.j || 0, abysses: cleanText(o.ab), expl, persos: n ? persos : me.persos, hoyolab: Date.now(), maj: Date.now()});
+  try { localStorage.setItem('teyvathub', JSON.stringify(me)); } catch(e) {}
+  toast('HoYoLAB importé : ' + n + ' persos, AR ' + me.ar + ', ' + me.succes + ' succès.');
+  if (API && me.uid && me.token) { try { await fetch(API + '/joueur/' + me.uid + '/hoyolab', {method:'POST', headers:{'X-Token': me.token, 'Content-Type':'application/json'}, body: JSON.stringify({pseudo: me.pseudo, ar: me.ar, succes: me.succes, persos: Object.fromEntries(Object.entries(me.persos).map(([k,v]) => [k, {niv:v.niv, cons:v.cons}]))})}); loadRanking(); } catch(e) {} }
+  return true;
+}
 /* ---------- Démarrage ---------- */
 (async () => {
+  const imp = await importHoyolab(); renderHyl();
   loadRanking();
-  if (!me.uid || !me.onb) { openGate(); return; }
+  if (!me.uid || !me.onb) { openGate(); if (imp) toast('Entre ton UID pour finir.'); return; }
+  if (imp) { route(); renderConn(); return; }
   await loadPlayer(me.uid, true); route(); renderConn();
   setInterval(() => { if (me.uid) loadPlayer(me.uid).then(() => { route(); }); loadRanking(); }, 10 * 60 * 1000);
 })();

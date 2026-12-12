@@ -7,6 +7,7 @@ Tableau de bord de fan pour Genshin Impact : profil, régions de Teyvat, persos,
 ## Comment ça marche
 - On entre son **UID** à l'ouverture du site. Aucun mot de passe, aucun compte, aucun passage par GitHub.
 - Le site interroge le **serveur** (`serveur/worker.js`, un Cloudflare Worker gratuit). Il récupère le profil public sur [Enka.Network](https://enka.network) (pseudo, AR, succès, persos de la vitrine), le garde 20 minutes et met à jour le classement.
+- **Import HoYoLAB** : un favori (bookmarklet) à cliquer sur sa propre page « Bilan des combats » HoYoLAB, une fois connecté. Il lit la page dans le navigateur et renvoie seulement les stats vers le site (dans l'adresse, après le #). Aucun mot de passe ni cookie ne sort du navigateur.
 - **Supprimer mes données** (en haut du tableau de bord) efface le profil et la ligne du classement sur le serveur.
 - Tant que `config.js` est vide, le site se replie sur le robot GitHub (`joueurs.json` → `data/`).
 
