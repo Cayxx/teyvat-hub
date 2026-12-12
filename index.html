@@ -49,6 +49,7 @@ button{cursor:pointer}
 
 <!-- ============ ACCUEIL + TABLEAU DE BORD ============ -->
 <style>
+.dtitle{font-size:clamp(34px,5vw,56px);letter-spacing:-.035em;font-weight:800;margin:0 0 28px}
 .hero{position:relative;height:100svh;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
 .hero svg.tree{position:absolute;inset:0;width:100%;height:100%}
 .hero h1{position:relative;font-size:clamp(36px,6vw,52px);background:#fff;padding:4px 16px;margin-bottom:18px;text-align:center}
@@ -88,26 +89,8 @@ a.card:hover{transform:translateY(-3px)}
 @media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="view" id="v-accueil">
-  <div class="hero">
-    <svg class="tree" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g fill="none" stroke="#16181d" stroke-width="2.2" stroke-linecap="round">
-        <path d="M560 720 C600 600 610 480 600 380 C585 250 470 140 220 50"/>
-        <path d="M720 720 C680 600 670 480 680 380 C695 250 810 140 1060 50"/>
-        <path d="M600 380 C560 290 420 220 300 200"/><path d="M680 380 C720 290 860 220 980 200"/>
-        <path d="M610 300 C600 190 560 90 490 20"/><path d="M670 300 C680 190 720 90 790 20"/>
-        <path d="M640 340 C640 220 640 110 640 0"/>
-      </g>
-      <g fill="none" stroke="#c9ccd3" stroke-width="1.4" stroke-linecap="round">
-        <path d="M600 380 C620 460 640 540 630 720"/><path d="M680 380 C660 460 650 540 660 720"/>
-        <path d="M560 720 C520 700 450 700 380 712"/><path d="M720 720 C760 700 830 700 900 712"/>
-        <path d="M300 200 C260 160 200 150 150 160"/><path d="M980 200 C1020 160 1080 150 1130 160"/>
-      </g>
-    </svg>
-    <h1 id="herotitle">Teyvat Hub</h1>
-    <a class="round down" href="#tableau" aria-label="Descendre au tableau de bord"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
-  </div>
-
   <div class="dash wrap" id="tableau">
+    <h1 id="herotitle" class="dtitle">Teyvat Hub</h1>
     <div class="dhead">
       <div class="me">
         <div class="avatar" id="avatar">?</div>
@@ -178,6 +161,7 @@ a.card:hover{transform:translateY(-3px)}
 .city svg{width:92%;height:78%}
 .city svg path{stroke:#fff}
 .rname{font-size:clamp(44px,7vw,84px);letter-spacing:-.035em;font-weight:800;line-height:.95}
+.rintro .rname,.rintro .lead,.rintro .eyebrow{text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .rsec .lead{margin:0;font-size:19px;line-height:1.5;color:rgba(255,255,255,.86);max-width:500px}
 .rsec .eyebrow{font-weight:600;font-size:15px;color:rgba(255,255,255,.9);display:flex;align-items:center;gap:8px}
 .rsec .bar{background:rgba(255,255,255,.25)}
@@ -210,7 +194,7 @@ a.card:hover{transform:translateY(-3px)}
 .video:hover span.play{transform:scale(1.08)}
 .video .vlab{position:absolute;left:16px;bottom:12px;font-size:13px;font-weight:600}
 .rsec .btn{background:#fff;color:#1d1d1f}
-@media(max-width:800px){.rgrid,.pgrid{grid-template-columns:minmax(0,1fr);gap:24px}.rsec{padding:96px 18px 80px}.side{top:auto;bottom:14px;transform:none}.ppic{height:min(440px,52svh)}.vnav.b{bottom:22px}}
+@media(max-width:800px){.rgrid,.pgrid{grid-template-columns:minmax(0,1fr);gap:24px}.city{height:28svh}.rintro{background-position:30% center!important}.rsec{padding:96px 18px 80px}.side{top:auto;bottom:14px;transform:none}.ppic{height:min(440px,52svh)}.vnav.b{bottom:22px}}
 </style>
 <section class="view" id="v-region"></section>
 
@@ -494,6 +478,7 @@ const mname = sl => IT[sl] ? IT[sl][0] : sl;
 const art = c => 'img/p/' + c.key + '.webp', icon = c => 'img/i/' + c.key + '.webp';
 const eli = (e, sz) => ELI[e] ? `<img src="img/e/${ELI[e]}.png" alt="" width="${sz||20}" height="${sz||20}" style="vertical-align:-4px">` : '';
 function mix(c, t, f){ const a = parseInt(c.slice(1),16), b = parseInt(t.slice(1),16); const ch = s => Math.round(((a>>s)&255)*(1-f) + ((b>>s)&255)*f); return '#' + [16,8,0].map(s => ch(s).toString(16).padStart(2,'0')).join(''); }
+const REGIMG = ['mondstadt','liyue','inazuma','sumeru','fontaine','nod-krai','snezhnaya'];
 const ncard = c => 'img/n/' + c.key + '.webp';
 function bgRegion(col){ return `linear-gradient(160deg, ${mix(col,'#ffffff',.18)} 0%, ${col} 45%, ${mix(col,'#000000',.42)} 100%)`; }
 function bgCard(c, col){ return `linear-gradient(90deg, ${col}33 0%, rgba(0,0,0,.18) 45%, rgba(0,0,0,.55) 100%), url('${ncard(c)}') center/cover no-repeat, ${mix(col,'#000000',.4)}`; }
@@ -553,9 +538,9 @@ function renderRegion(id){
   const arrows = `<a class="round side l" href="#region-${prev}" aria-label="Région précédente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><a class="round side r" href="#region-${next}" aria-label="Région suivante"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>`;
   const down = (to, label) => `<a class="vnav b" href="#" data-scroll="${to}"><span>${label}</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>`;
   const up = (to, label) => `<a class="vnav t" href="#" data-scroll="${to}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span>${label}</span></a>`;
-  let h = `<div class="rsec" id="rs-0" style="background:${bgRegion(r.col)}">${arrows}
+  let h = `<div class="rsec rintro" id="rs-0" style="background:${REGIMG.includes(r.id) ? `linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.08) 35%, rgba(0,0,0,.5) 55%, rgba(0,0,0,.72) 100%), url('img/r/${r.id}.webp') center/cover no-repeat, ` : ''}${bgRegion(r.col)}">${arrows}
    <div class="rgrid">
-    <div class="city">${r.el ? `<img class="emb" src="img/e/${ELI[r.el]}.png" alt="Emblème ${EL[r.el][0]}">` : ''}<svg viewBox="0 0 520 320" style="width:92%;height:70%" role="img" aria-label="Illustration de ${esc(r.n)}"><path d="${SHAPES[r.s]}" fill="#fff" fill-opacity=".55" stroke="#16181d" stroke-width="2" stroke-linejoin="round"/><path d="M0 318h520" stroke="#16181d" stroke-width="2"/></svg></div>
+    <div class="city" aria-hidden="true"></div>
     <div style="display:flex;flex-direction:column;gap:16px">
      <span class="eyebrow">${r.el ? eli(r.el,22) + ' Nation ' + EL[r.el][0] : 'Région sans Archon'}</span>
      <h1 class="rname">${esc(r.n.toUpperCase())}</h1>
