@@ -2,8 +2,8 @@
  "uid": "771413267",
  "pseudo": "CayXx",
  "ar": 57,
- "succes": 1327,
- "abysses": "8-3",
+ "succes": 1329,
+ "abysses": "10-3",
  "persos": {
   "mavuika": {
    "niv": 90,
@@ -43,12 +43,12 @@
   },
   "tighnari": {
    "niv": 80,
-   "cons": 1
+   "cons": 2
   },
   "columbina": {
    "niv": 80,
    "cons": 1
   }
  },
- "maj": 1797402883100
+ "maj": 1797464154682
 }
